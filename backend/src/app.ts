@@ -1,3 +1,5 @@
+import cookieParser from "cookie-parser";
+
 import express from "express";
 
 import { errorHandler, notFoundHandler } from "./middlewares/error-handler.js";
@@ -11,6 +13,7 @@ export function createApp(): express.Express {
   app.disable("x-powered-by");
   app.use(requestLogger);
   app.use(express.json({ limit: "100kb" }));
+  app.use(cookieParser());
 
   app.use("/api/v1", apiRouter);
 

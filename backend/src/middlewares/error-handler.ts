@@ -2,10 +2,19 @@ import type { ErrorRequestHandler, RequestHandler } from "express";
 
 import { AppError } from "../utils/app-error.js";
 import { logger } from "../utils/logger.js";
+import { ZodError } from "zod";
 
 function toAppError(error: unknown): AppError {
   if (error instanceof AppError) {
     return error;
+  }
+  if (error instanceof ZodError) {
+    return new AppError(
+      400,
+      "VALIDATION_ERROR",
+      "Les données envoyées sont invalides",
+      error.issues.map((issue) => ({ field: issue.path.join("."), message: issue.message })),
+    );
   }
   // Corps JSON invalide, levé par express.json().
   if (error instanceof SyntaxError && "body" in error) {
