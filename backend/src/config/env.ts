@@ -10,9 +10,15 @@ const envSchema = z
       .enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"])
       .default("info"),
     DATABASE_URL: z.string().min(1),
+    JWT_SECRET: z.string().min(32, "doit contenir au moins 32 caractères"),
+    SESSION_DURATION_DAYS: z.coerce.number().int().min(1).max(30).default(7),
   })
   .refine((env) => !(env.NODE_ENV === "production" && env.DATABASE_URL.includes(EXAMPLE_SECRET)), {
     path: ["DATABASE_URL"],
+    message: `ne doit pas contenir la valeur d'exemple « ${EXAMPLE_SECRET} » en production`,
+  })
+  .refine((env) => !(env.NODE_ENV === "production" && env.JWT_SECRET.includes(EXAMPLE_SECRET)), {
+    path: ["JWT_SECRET"],
     message: `ne doit pas contenir la valeur d'exemple « ${EXAMPLE_SECRET} » en production`,
   });
 

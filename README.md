@@ -44,6 +44,8 @@ docker compose exec backend npm run seed         # comptes de test (dev uniqueme
 
 Conventions de schéma et guide des migrations : [`docs/database.md`](docs/database.md).
 
+API et authentification : [`docs/api.md`](docs/api.md).
+
 ## Qualité du code
 
 Prérequis : Node 24 LTS sur la machine de développement (les hooks et les outils de qualité s'exécutent hors Docker).
