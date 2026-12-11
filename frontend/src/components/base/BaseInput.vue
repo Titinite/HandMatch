@@ -8,10 +8,12 @@
       :class="{ 'field__input--error': error }"
       :type="type"
       :placeholder="placeholder"
+      :autocomplete="autocomplete"
       :required="required"
       :aria-invalid="error ? 'true' : undefined"
-      :aria-describedby="error ? errorId : undefined"
+      :aria-describedby="describedBy"
     />
+    <p v-if="hint" :id="hintId" class="field__hint">{{ hint }}</p>
     <p v-if="error" :id="errorId" class="field__error" role="alert">{{ error }}</p>
   </div>
 </template>
@@ -19,20 +21,36 @@
 <script setup lang="ts">
 import { computed, useId } from "vue";
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     label: string;
     type?: string;
     placeholder?: string;
+    autocomplete?: string;
+    hint?: string;
     required?: boolean;
     error?: string;
   }>(),
-  { type: "text", placeholder: undefined, required: false, error: undefined },
+  {
+    type: "text",
+    placeholder: undefined,
+    autocomplete: undefined,
+    hint: undefined,
+    required: false,
+    error: undefined,
+  },
 );
 
 const model = defineModel<string>({ required: true });
 const id = useId();
 const errorId = computed(() => `${id}-error`);
+const hintId = computed(() => `${id}-hint`);
+const describedBy = computed(() => {
+  const ids = [props.hint ? hintId.value : null, props.error ? errorId.value : null].filter(
+    Boolean,
+  );
+  return ids.length > 0 ? ids.join(" ") : undefined;
+});
 </script>
 
 <style scoped>
@@ -59,6 +77,12 @@ const errorId = computed(() => `${id}-error`);
 
 .field__input--error {
   border-color: var(--color-refuse);
+}
+
+.field__hint {
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--color-ink-soft);
 }
 
 .field__error {

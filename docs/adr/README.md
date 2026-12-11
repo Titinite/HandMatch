@@ -31,3 +31,4 @@ Un ADR n'est **jamais réécrit**. Pour changer de décision, on écrit un nouve
 | [0011](0011-conventions-frontend.md)               | Conventions frontend et accessibilité des tokens                  | Acceptée |
 | [0012](0012-configuration-et-secrets.md)           | Configuration par variables d'environnement validées au démarrage | Acceptée |
 | [0013](0013-authentification-par-jwt-en-cookie.md) | Authentification par JWT en cookie httpOnly                       | Acceptée |
+| [0014](0014-authentification-cote-frontend.md)     | Authentification côté frontend                                    | Acceptée |

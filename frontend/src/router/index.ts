@@ -1,6 +1,11 @@
 import type { RouteRecordRaw } from "vue-router";
 import { createRouter, createWebHistory } from "vue-router";
 
+import type { Role } from "@/domain/roles";
+import { useAuthStore } from "@/stores/auth";
+
+import { resolveGuard } from "./guards";
+
 const APP_NAME = "HandMatch";
 
 // Page de référence des composants : disponible en développement uniquement.
@@ -24,6 +29,30 @@ export const router = createRouter({
       component: () => import("@/pages/HomePage.vue"),
       meta: { title: "Accueil" },
     },
+    {
+      path: "/connexion",
+      name: "login",
+      component: () => import("@/pages/LoginPage.vue"),
+      meta: { title: "Connexion", guestOnly: true },
+    },
+    {
+      path: "/inscription",
+      name: "register",
+      component: () => import("@/pages/RegisterPage.vue"),
+      meta: { title: "Inscription", guestOnly: true },
+    },
+    {
+      path: "/compte",
+      name: "account",
+      component: () => import("@/pages/AccountPage.vue"),
+      meta: { title: "Mon compte", requiresAuth: true },
+    },
+    {
+      path: "/acces-refuse",
+      name: "forbidden",
+      component: () => import("@/pages/ForbiddenPage.vue"),
+      meta: { title: "Accès refusé" },
+    },
     ...devRoutes,
     {
       path: "/:pathMatch(.*)*",
@@ -35,6 +64,15 @@ export const router = createRouter({
   scrollBehavior: () => ({ top: 0 }),
 });
 
+router.beforeEach(async (to) => {
+  const auth = useAuthStore();
+  await auth.ensureLoaded();
+  return resolveGuard(to, {
+    isAuthenticated: auth.isAuthenticated,
+    role: auth.user?.role ?? null,
+  });
+});
+
 router.afterEach((to) => {
   const title = typeof to.meta.title === "string" ? to.meta.title : null;
   document.title = title ? `${title} · ${APP_NAME}` : APP_NAME;
@@ -44,5 +82,11 @@ declare module "vue-router" {
   interface RouteMeta {
     /** Titre de la page, utilisé pour `document.title`. */
     title?: string;
+    /** Page réservée aux utilisateurs connectés. */
+    requiresAuth?: boolean;
+    /** Page réservée aux visiteurs (connexion, inscription). */
+    guestOnly?: boolean;
+    /** Page réservée à ces rôles (implique d'être connecté). */
+    roles?: Role[];
   }
 }
