@@ -14,6 +14,8 @@ describe("parseConfig", () => {
       PORT: 3000,
       LOG_LEVEL: "info",
       SESSION_DURATION_DAYS: 7,
+      CORS_ORIGINS: [],
+      TRUST_PROXY_HOPS: 0,
     });
   });
 
@@ -60,5 +62,26 @@ describe("parseConfig", () => {
     };
 
     expect(() => parseConfig(env)).toThrow("JWT_SECRET");
+  });
+
+  it("découpe la liste des origines CORS", () => {
+    const env = { ...validEnv, CORS_ORIGINS: "https://app.exemple.fr, http://localhost:5173" };
+
+    expect(parseConfig(env).CORS_ORIGINS).toEqual([
+      "https://app.exemple.fr",
+      "http://localhost:5173",
+    ]);
+  });
+
+  it("refuse une origine CORS mal formée", () => {
+    const env = { ...validEnv, CORS_ORIGINS: "https://app.exemple.fr/" };
+
+    expect(() => parseConfig(env)).toThrow("CORS_ORIGINS");
+  });
+
+  it("refuse une origine CORS en http en production", () => {
+    const env = { ...validEnv, NODE_ENV: "production", CORS_ORIGINS: "http://app.exemple.fr" };
+
+    expect(() => parseConfig(env)).toThrow("CORS_ORIGINS");
   });
 });
