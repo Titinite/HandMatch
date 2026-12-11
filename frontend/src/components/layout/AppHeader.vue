@@ -28,6 +28,26 @@
           <li v-for="link in links" :key="link.to">
             <RouterLink :to="link.to" class="header__link">{{ link.label }}</RouterLink>
           </li>
+          <template v-if="isLoaded">
+            <template v-if="user">
+              <li>
+                <RouterLink to="/compte" class="header__link">Mon compte</RouterLink>
+              </li>
+              <li>
+                <button type="button" class="header__link header__button" @click="logout">
+                  Se déconnecter
+                </button>
+              </li>
+            </template>
+            <template v-else>
+              <li>
+                <RouterLink to="/connexion" class="header__link">Se connecter</RouterLink>
+              </li>
+              <li>
+                <RouterLink to="/inscription" class="header__cta">Créer un compte</RouterLink>
+              </li>
+            </template>
+          </template>
         </ul>
       </nav>
     </div>
@@ -37,19 +57,32 @@
 <script setup lang="ts">
 import { storeToRefs } from "pinia";
 import { watch } from "vue";
-import { RouterLink, useRoute } from "vue-router";
+import { RouterLink, useRoute, useRouter } from "vue-router";
 
 import BrandLogo from "@/components/BrandLogo.vue";
+import { useAuthStore } from "@/stores/auth";
 import { useUiStore } from "@/stores/ui";
 
 const route = useRoute();
+const router = useRouter();
 const ui = useUiStore();
+const auth = useAuthStore();
 const { isMobileNavOpen } = storeToRefs(ui);
+const { user, isLoaded } = storeToRefs(auth);
 
 const links = [
   { to: "/", label: "Accueil" },
   ...(import.meta.env.DEV ? [{ to: "/design-system", label: "Design system" }] : []),
 ];
+
+async function logout(): Promise<void> {
+  try {
+    await auth.logout();
+    await router.push({ name: "home" });
+  } catch {
+    // API injoignable : l'utilisateur reste connecté et peut réessayer.
+  }
+}
 
 watch(
   () => route.fullPath,
@@ -119,9 +152,35 @@ watch(
   color: var(--color-ink-soft);
 }
 
+.header__button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
 .header__link:hover,
 .header__link.router-link-exact-active {
   color: var(--color-orange-dark);
+}
+
+.header__cta {
+  display: inline-block;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-button);
+  background: var(--color-orange);
+  color: var(--color-on-orange);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.header__cta:hover {
+  background: var(--color-orange-dark);
+  color: var(--color-on-dark);
 }
 
 @media (min-width: 861px) {
@@ -137,6 +196,7 @@ watch(
 
   .header__list {
     flex-direction: row;
+    align-items: center;
     gap: var(--space-6);
   }
 }

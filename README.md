@@ -12,7 +12,7 @@ Plateforme web de mise en relation pour le handball amateur : recrutement de jou
 | `backend/`  | API Node.js / Express                    |
 | `docs/`     | Documentation et livrables de conception |
 
-Frontend : pages dans `src/pages`, composants de base dans `src/components/base`, tokens de design dans `src/assets/styles/tokens.css` ; les blocs d'un composant suivent l'ordre template, script, style.
+Frontend : pages dans `src/pages`, composants de base dans `src/components/base`, tokens de design dans `src/assets/styles/tokens.css` ; les blocs d'un composant suivent l'ordre template, script, style. Les règles d'accès d'une page se déclarent dans les `meta` de sa route (`requiresAuth`, `guestOnly`, `roles`) ; voir [ADR-0014](docs/adr/0014-authentification-cote-frontend.md).
 
 ## Lancer l'environnement de développement
 
