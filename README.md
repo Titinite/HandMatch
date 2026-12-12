@@ -1,5 +1,7 @@
 # HandMatch
 
+[![CI](https://github.com/Titinite/HandMatch/actions/workflows/ci.yml/badge.svg)](https://github.com/Titinite/HandMatch/actions/workflows/ci.yml)
+
 Plateforme web de mise en relation pour le handball amateur : recrutement de joueurs, entraîneurs et bénévoles par les clubs.
 
 > README complet (installation, scripts, architecture) : ticket dédié, à venir.
@@ -72,6 +74,21 @@ Commandes du backend (`npm --prefix backend run <commande>`) :
 | `build`                   | Compilation vers `dist/`                |
 
 - **Éditeur** : les réglages VSCode du dépôt (`.vscode/`) activent le formatage Prettier et les corrections ESLint à l'enregistrement. Installe les extensions recommandées quand VSCode le propose.
+
+## Intégration continue
+
+Chaque PR déclenche GitHub Actions ([`.github/workflows`](.github/workflows)) :
+
+| Job                       | Contrôle                                                |
+| ------------------------- | ------------------------------------------------------- |
+| Lint (backend, frontend)  | Format Prettier, ESLint, TypeScript                     |
+| Tests (backend, frontend) | Vitest ; backend avec PostgreSQL éphémère et migrations |
+| Build (backend, frontend) | Compilation, uniquement si lint et tests passent        |
+| Titre de la PR            | Conventional Commits et clé Jira                        |
+| Secrets (gitleaks)        | Aucun secret dans l'historique                          |
+| Audit                     | `npm audit` (informatif, non bloquant)                  |
+
+Pour reproduire un job en local, lance la commande correspondante (voir « Qualité du code »).
 
 ## Décisions techniques
 
