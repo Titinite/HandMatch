@@ -37,20 +37,50 @@ Règles :
 
 ## Conventions de nommage
 
-| Élément | Règle | Exemple |
-|---|---|---|
-| Tables et colonnes | `snake_case`, pluriel pour les tables | `users`, `password_hash` |
-| Clé primaire | `id uuid DEFAULT gen_random_uuid()` | |
-| Dates | `timestamptz`, `created_at` et `updated_at` sur chaque table | |
-| Clé étrangère | `<table_cible_singulier>_id` | `club_id` |
-| Contrainte unique | `<table>_<colonne>_key` | `users_email_key` |
-| Contrainte de vérification | `<table>_<colonne>_check` | `users_role_check` |
-| Clé étrangère (contrainte) | `<table>_<colonne>_fkey` | `offers_club_id_fkey` |
-| Index | `<table>_<colonnes>_idx` | `offers_club_id_idx` |
-| Déclencheur `updated_at` | `<table>_set_updated_at` (fonction `set_updated_at()`) | `users_set_updated_at` |
+| Élément                    | Règle                                                        | Exemple                  |
+| -------------------------- | ------------------------------------------------------------ | ------------------------ |
+| Tables et colonnes         | `snake_case`, pluriel pour les tables                        | `users`, `password_hash` |
+| Clé primaire               | `id uuid DEFAULT gen_random_uuid()`                          |                          |
+| Dates                      | `timestamptz`, `created_at` et `updated_at` sur chaque table |                          |
+| Clé étrangère              | `<table_cible_singulier>_id`                                 | `club_id`                |
+| Contrainte unique          | `<table>_<colonne>_key`                                      | `users_email_key`        |
+| Contrainte de vérification | `<table>_<colonne>_check`                                    | `users_role_check`       |
+| Clé étrangère (contrainte) | `<table>_<colonne>_fkey`                                     | `offers_club_id_fkey`    |
+| Index                      | `<table>_<colonnes>_idx`                                     | `offers_club_id_idx`     |
+| Déclencheur `updated_at`   | `<table>_set_updated_at` (fonction `set_updated_at()`)       | `users_set_updated_at`   |
 
 ## Choix de conception
 
 - Emails en `citext` : unicité insensible à la casse garantie par la base.
 - Rôles en `text` avec contrainte `CHECK` plutôt qu'un type `ENUM` : plus simple à faire évoluer.
 - Mots de passe hashés en Argon2id (`@node-rs/argon2`). Le seed utilise un mot de passe de développement connu : il est interdit en production.
+
+## Tables des clubs
+
+### `clubs`
+
+Un club par compte propriétaire (`user_id`, rôle `club` : vérifié par le service à l'inscription, pas par la base).
+
+| Colonne                                                                     | Type          | Remarque                                                                                                    |
+| --------------------------------------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------- |
+| `id`                                                                        | `uuid`        | Clé primaire                                                                                                |
+| `user_id`                                                                   | `uuid`        | Compte propriétaire ; unique ; suppression du compte en cascade                                             |
+| `name`, `city`                                                              | `text`        | Non vides                                                                                                   |
+| `ffhb_number`                                                               | `text`        | Unique, non vide, sans espace en début ou fin (protection contre l'usurpation)                              |
+| `founded_on`                                                                | `date`        | Optionnel                                                                                                   |
+| `contact_email`                                                             | `citext`      | Insensible à la casse                                                                                       |
+| `logo_path`                                                                 | `text`        | Optionnel                                                                                                   |
+| `verification_status`                                                       | `text`        | `en_attente` (défaut), `verifie`, `refuse`, `suspendu`                                                      |
+| `verification_reviewed_by`, `verification_reviewed_at`, `verification_note` |               | Traçabilité de la vérification manuelle (ADR-0010) ; le relecteur passe à `NULL` si son compte est supprimé |
+| `deleted_at`                                                                | `timestamptz` | Suppression logique                                                                                         |
+
+Index : `verification_status`, `city`, `name`.
+
+### `club_teams`
+
+Équipes et niveaux d'un club (ex. « Séniors Régionale 1 », U18). `club_id` référence `clubs` en cascade : supprimer un club supprime ses équipes. `level` est optionnel, à préciser avec le ticket de gestion des équipes.
+
+### Choix
+
+- Le numéro FFHB reste unique **même pour un club supprimé logiquement** : il ne peut pas être récupéré par un autre compte. La règle de libération ou d'anonymisation à la suppression du compte est à trancher dans le ticket dédié (HM-29).
+- Les recherches par nom ou par ville s'appuient pour l'instant sur des index simples ; une recherche insensible à la casse ou par fragment demandera un index adapté, au ticket concerné.
