@@ -25,9 +25,9 @@ La session est portée par le cookie `handmatch_session` (`httpOnly`), posé à 
 
 - Crée dans une seule transaction le compte (rôle `club`, imposé par le serveur) et le club au statut `en_attente`. Si une étape échoue, rien n'est enregistré.
 - `ffhbNumber` : 7 chiffres (à confirmer avec l'annuaire fédéral). Le numéro est vérifié manuellement ensuite ([ADR-0010](adr/0010-verification-ffhb-manuelle.md)).
-- `teams` : au moins un niveau, sans doublon, parmi `nationale_1`, `nationale_2`, `nationale_3`, `prenationale`, `regionale_1`, `regionale_2`, `departementale`, `u18`, `u15`, `u13`, `u11`, `loisir`. Chaque niveau crée une équipe nommée d'après son libellé.
+- `teams` : au moins une équipe `{ level, gender }`, sans doublon. `level` : `nationale_1`, `nationale_2`, `nationale_3`, `prenationale`, `regionale_1`, `regionale_2`, `departementale`, `u18`, `u15`, `u13`, `u11` ou `loisir`. `gender` : `masculin`, `feminin` ou `mixte`. Le nom est déduit (« Régionale 1 féminine » ; une équipe mixte porte le nom du niveau seul).
 - `email` sert à la fois de compte et de contact du club.
-- `club` : `{ id, name, city, verificationStatus, teams: [{ id, name, level }] }`.
+- `club` : `{ id, name, city, verificationStatus, teams: [{ id, name, level, gender }] }`.
 
 ## Codes d'erreur
 

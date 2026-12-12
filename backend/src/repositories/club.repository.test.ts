@@ -17,7 +17,7 @@ const input = {
   name: "AS Exemple",
   city: "Bordeaux",
   ffhbNumber: "1234567",
-  teams: [{ name: "U18", level: "u18" as const }],
+  teams: [{ name: "U18", level: "u18" as const, gender: "mixte" as const }],
 };
 
 function answer(sql: string): Promise<{ rows: unknown[] }> {

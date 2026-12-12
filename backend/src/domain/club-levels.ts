@@ -30,3 +30,20 @@ export const CLUB_LEVEL_LABELS: Record<ClubLevel, string> = {
   u11: "U11",
   loisir: "Loisir",
 };
+
+export const CLUB_GENDER_CODES = ["masculin", "feminin", "mixte"] as const;
+
+export type ClubGender = (typeof CLUB_GENDER_CODES)[number];
+
+/** Accordés avec « équipe » : « Régionale 1 féminine ». */
+export const CLUB_GENDER_LABELS: Record<ClubGender, string> = {
+  masculin: "masculine",
+  feminin: "féminine",
+  mixte: "mixte",
+};
+
+/** Nom d'équipe déduit du niveau et du genre ; une équipe mixte porte le nom du niveau seul. */
+export function buildTeamName(level: ClubLevel, gender: ClubGender): string {
+  const base = CLUB_LEVEL_LABELS[level];
+  return gender === "mixte" ? base : `${base} ${CLUB_GENDER_LABELS[gender]}`;
+}

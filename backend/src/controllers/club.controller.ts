@@ -12,7 +12,12 @@ function toClubResponse(club: Club): Club {
     name: club.name,
     city: club.city,
     verificationStatus: club.verificationStatus,
-    teams: club.teams.map((team) => ({ id: team.id, name: team.name, level: team.level })),
+    teams: club.teams.map((team) => ({
+      id: team.id,
+      name: team.name,
+      level: team.level,
+      gender: team.gender,
+    })),
   };
 }
 

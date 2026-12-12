@@ -1,7 +1,7 @@
 import type { PoolClient } from "pg";
 
 import { pool } from "../db/pool.js";
-import type { ClubLevel } from "../domain/club-levels.js";
+import type { ClubGender, ClubLevel } from "../domain/club-levels.js";
 import type { Role } from "../domain/roles.js";
 import type { User } from "./user.repository.js";
 
@@ -11,6 +11,7 @@ export interface ClubTeam {
   id: string;
   name: string;
   level: ClubLevel;
+  gender: ClubGender;
 }
 
 export interface Club {
@@ -27,7 +28,7 @@ export interface CreateClubInput {
   name: string;
   city: string;
   ffhbNumber: string;
-  teams: { name: string; level: ClubLevel }[];
+  teams: { name: string; level: ClubLevel; gender: ClubGender }[];
 }
 
 interface UserRow {
@@ -87,11 +88,16 @@ async function insertTeams(
   teams: CreateClubInput["teams"],
 ): Promise<ClubTeam[]> {
   const { rows } = await client.query<ClubTeam>(
-    `INSERT INTO club_teams (club_id, name, level)
-     SELECT $1, t.name, t.level
-     FROM unnest($2::text[], $3::text[]) AS t(name, level)
-     RETURNING id, name, level`,
-    [clubId, teams.map((team) => team.name), teams.map((team) => team.level)],
+    `INSERT INTO club_teams (club_id, name, level, gender)
+     SELECT $1, t.name, t.level, t.gender
+     FROM unnest($2::text[], $3::text[], $4::text[]) AS t(name, level, gender)
+     RETURNING id, name, level, gender`,
+    [
+      clubId,
+      teams.map((team) => team.name),
+      teams.map((team) => team.level),
+      teams.map((team) => team.gender),
+    ],
   );
   return rows;
 }

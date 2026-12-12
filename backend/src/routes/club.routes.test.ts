@@ -53,7 +53,11 @@ function clubPayload(overrides: Record<string, unknown> = {}): Record<string, un
     name: "AS Handball Exemple",
     city: "Bordeaux",
     ffhbNumber: "1234567",
-    teams: ["regionale_1", "u18"],
+    teams: [
+      { level: "regionale_1", gender: "masculin" },
+      { level: "regionale_1", gender: "feminin" },
+      { level: "u18", gender: "mixte" },
+    ],
     email: "club@exemple.fr",
     password: PASSWORD,
     ...overrides,
@@ -72,8 +76,9 @@ describe("POST /api/v1/clubs/register", () => {
         city: "Bordeaux",
         verificationStatus: "en_attente",
         teams: [
-          { name: "Régionale 1", level: "regionale_1" },
-          { name: "U18", level: "u18" },
+          { name: "Régionale 1 masculine", level: "regionale_1", gender: "masculin" },
+          { name: "Régionale 1 féminine", level: "regionale_1", gender: "feminin" },
+          { name: "U18", level: "u18", gender: "mixte" },
         ],
       },
     });
@@ -149,8 +154,16 @@ describe("POST /api/v1/clubs/register", () => {
 
   it.each([
     ["aucune équipe", []],
-    ["un niveau inconnu", ["inconnu"]],
-    ["un niveau en double", ["u18", "u18"]],
+    ["un niveau inconnu", [{ level: "inconnu", gender: "mixte" }]],
+    ["un genre inconnu", [{ level: "u18", gender: "autre" }]],
+    ["un genre manquant", [{ level: "u18" }]],
+    [
+      "une équipe en double",
+      [
+        { level: "u18", gender: "mixte" },
+        { level: "u18", gender: "mixte" },
+      ],
+    ],
   ])("refuse %s", async (_label, teams) => {
     const response = await request(createApp())
       .post("/api/v1/clubs/register")

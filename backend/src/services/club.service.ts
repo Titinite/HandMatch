@@ -1,6 +1,6 @@
 import { hash } from "@node-rs/argon2";
 
-import { CLUB_LEVEL_LABELS } from "../domain/club-levels.js";
+import { buildTeamName } from "../domain/club-levels.js";
 import type { Club } from "../repositories/club.repository.js";
 import { createClubWithOwner } from "../repositories/club.repository.js";
 import type { User } from "../repositories/user.repository.js";
@@ -35,7 +35,11 @@ export async function registerClub(input: RegisterClubInput): Promise<{ user: Us
       name: input.name,
       city: input.city,
       ffhbNumber: input.ffhbNumber,
-      teams: input.teams.map((level) => ({ name: CLUB_LEVEL_LABELS[level], level })),
+      teams: input.teams.map(({ level, gender }) => ({
+        name: buildTeamName(level, gender),
+        level,
+        gender,
+      })),
     });
   } catch (error) {
     const constraint = getViolatedConstraint(error);
