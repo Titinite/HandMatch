@@ -2,15 +2,19 @@ import { z } from "zod";
 
 import { REGISTRABLE_ROLES } from "../domain/roles.js";
 
+export const emailSchema = z
+  .string({ error: "Adresse email requise" })
+  .trim()
+  .pipe(z.email({ error: "Adresse email invalide" }).max(254, "Adresse email trop longue"));
+
+export const passwordSchema = z
+  .string({ error: "Mot de passe requis" })
+  .min(12, "Le mot de passe doit contenir au moins 12 caractères")
+  .max(128, "Le mot de passe ne doit pas dépasser 128 caractères");
+
 export const registerSchema = z.object({
-  email: z
-    .string({ error: "Adresse email requise" })
-    .trim()
-    .pipe(z.email({ error: "Adresse email invalide" }).max(254, "Adresse email trop longue")),
-  password: z
-    .string({ error: "Mot de passe requis" })
-    .min(12, "Le mot de passe doit contenir au moins 12 caractères")
-    .max(128, "Le mot de passe ne doit pas dépasser 128 caractères"),
+  email: emailSchema,
+  password: passwordSchema,
   role: z.enum(REGISTRABLE_ROLES, { error: "Rôle invalide" }),
 });
 

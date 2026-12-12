@@ -79,6 +79,7 @@ Index : `verification_status`, `city`, `name`.
 ### `club_teams`
 
 Équipes et niveaux d'un club (ex. « Séniors Régionale 1 », U18). `club_id` référence `clubs` en cascade : supprimer un club supprime ses équipes. `level` est optionnel, à préciser avec le ticket de gestion des équipes.
+`gender` vaut `masculin`, `feminin` ou `mixte` (contrainte `club_teams_gender_check`) : un club peut avoir une équipe masculine et une féminine au même niveau.
 
 ### Choix
 
