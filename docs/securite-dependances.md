@@ -39,9 +39,10 @@ Les alertes sur l'authentification (`jose`, `@node-rs/argon2`, `express`) sont t
 
 ## Exceptions acceptées
 
-| Vulnérabilité                                                              | Gravité | Raison                                                                                            | Revue                                       |
-| -------------------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| `glob`, `minimatch`, `editorconfig`, `js-beautify` (via `@vue/test-utils`) | Modérée | Outillage de test, non embarqué ; le correctif `--force` imposerait un `@vue/test-utils` obsolète | Quand `@vue/test-utils` publie un correctif |
+| Vulnérabilité                                                              | Gravité  | Raison                                                                                                               | Revue                                       |
+| -------------------------------------------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| `glob`, `minimatch`, `editorconfig`, `js-beautify` (via `@vue/test-utils`) | Modérée  | Outillage de test, non embarqué ; le correctif `--force` imposerait un `@vue/test-utils` obsolète                    | Quand `@vue/test-utils` publie un correctif |
+| CVE-2025-68121 (Go `stdlib` dans `gosu`, image `postgres:17-alpine`)       | Critique | Défaut de l'image officielle, non corrigeable ici ; `gosu` ne fait aucune connexion TLS. Ignorée dans `.trivyignore` | 2027-01-31 (expiration automatique)         |
 
 ## Si une action GitHub tierce est compromise
 
