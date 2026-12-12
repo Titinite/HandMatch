@@ -17,23 +17,36 @@ La session est portée par le cookie `handmatch_session` (`httpOnly`), posé à 
 - `password` : 12 caractères minimum, 128 maximum.
 - `user` : `{ id, email, role }`.
 
+## Clubs
+
+| Méthode | Route             | Corps                                                | Réponse                       |
+| ------- | ----------------- | ---------------------------------------------------- | ----------------------------- |
+| POST    | `/clubs/register` | `{ name, city, ffhbNumber, teams, email, password }` | 201 `{ user, club }` + cookie |
+
+- Crée dans une seule transaction le compte (rôle `club`, imposé par le serveur) et le club au statut `en_attente`. Si une étape échoue, rien n'est enregistré.
+- `ffhbNumber` : 7 chiffres (à confirmer avec l'annuaire fédéral). Le numéro est vérifié manuellement ensuite ([ADR-0010](adr/0010-verification-ffhb-manuelle.md)).
+- `teams` : au moins un niveau, sans doublon, parmi `nationale_1`, `nationale_2`, `nationale_3`, `prenationale`, `regionale_1`, `regionale_2`, `departementale`, `u18`, `u15`, `u13`, `u11`, `loisir`. Chaque niveau crée une équipe nommée d'après son libellé.
+- `email` sert à la fois de compte et de contact du club.
+- `club` : `{ id, name, city, verificationStatus, teams: [{ id, name, level }] }`.
+
 ## Codes d'erreur
 
 | Statut | Code                  | Cas                                              |
 | ------ | --------------------- | ------------------------------------------------ |
 | 400    | `VALIDATION_ERROR`    | Données invalides (`details` : liste par champ)  |
+| 400    | `INVALID_JSON`        | Corps de requête qui n'est pas du JSON valide    |
 | 401    | `INVALID_CREDENTIALS` | Email ou mot de passe incorrect                  |
 | 401    | `UNAUTHENTICATED`     | Session absente, invalide ou expirée             |
 | 403    | `FORBIDDEN`           | Rôle insuffisant                                 |
 | 409    | `EMAIL_ALREADY_USED`  | Email déjà inscrit (insensible à la casse)       |
-| 400    | `INVALID_JSON`        | Corps de requête qui n'est pas du JSON valide    |
+| 409    | `FFHB_ALREADY_USED`   | Numéro FFHB déjà associé à un club (sans détail) |
 | 413    | `PAYLOAD_TOO_LARGE`   | Corps de plus de 100 ko                          |
 | 429    | `TOO_MANY_REQUESTS`   | Limite de débit dépassée (en-tête `Retry-After`) |
 
 ## Limites de débit
 
-| Portée                   | Limite                                |
-| ------------------------ | ------------------------------------- |
-| Toute l'API (hors santé) | 300 requêtes par 15 minutes et par IP |
-| `POST /auth/login`       | 10 échecs par 15 minutes et par IP    |
-| `POST /auth/register`    | 5 requêtes par heure et par IP        |
+| Portée                                          | Limite                                            |
+| ----------------------------------------------- | ------------------------------------------------- |
+| Toute l'API (hors santé)                        | 300 requêtes par 15 minutes et par IP             |
+| `POST /auth/login`                              | 10 échecs par 15 minutes et par IP                |
+| `POST /auth/register` et `POST /clubs/register` | 5 requêtes par heure et par IP (compteur partagé) |
