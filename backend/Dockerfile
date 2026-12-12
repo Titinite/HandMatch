@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-ARG NODE_VERSION=24.11.1
+ARG NODE_VERSION=24.24.0
 
 FROM node:${NODE_VERSION}-alpine AS development
 ENV NODE_ENV=development
