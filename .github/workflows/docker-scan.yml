@@ -1,0 +1,57 @@
+name: Scan Docker
+
+on:
+  pull_request:
+    paths:
+      - "backend/Dockerfile"
+      - "frontend/Dockerfile"
+      - "docker-compose.yml"
+      - "backend/package*.json"
+      - "frontend/package*.json"
+      - ".github/workflows/docker-scan.yml"
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 6 * * 1" # chaque lundi : de nouvelles failles apparaissent sans changement de code
+  workflow_dispatch:
+
+concurrency:
+  group: docker-scan-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  trivy:
+    name: Trivy (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: backend
+            image: handmatch-backend:scan
+            dockerfile: backend/Dockerfile
+          - name: frontend
+            image: handmatch-frontend:scan
+            dockerfile: frontend/Dockerfile
+          - name: db
+            image: postgres:17-alpine
+    steps:
+      - uses: actions/checkout@v6
+      - name: Construire l'image
+        if: matrix.dockerfile
+        run: docker build -f ${{ matrix.dockerfile }} --target development -t ${{ matrix.image }} .
+      - name: Récupérer l'image
+        if: ${{ !matrix.dockerfile }}
+        run: docker pull ${{ matrix.image }}
+      # Action épinglée par SHA (version 0.35.0) : voir ADR-0017.
+      - name: Analyser avec Trivy
+        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # 0.35.0
+        with:
+          image-ref: ${{ matrix.image }}
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
