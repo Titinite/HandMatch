@@ -88,6 +88,8 @@ Chaque PR déclenche GitHub Actions ([`.github/workflows`](.github/workflows)) :
 | Secrets (gitleaks)        | Aucun secret dans l'historique                          |
 | Audit                     | `npm audit` (informatif, non bloquant)                  |
 
+Maintenance et sécurité des dépendances (Dependabot, Trivy, CodeQL, délais de traitement) : [`docs/securite-dependances.md`](docs/securite-dependances.md). Pour signaler une faille : [`SECURITY.md`](SECURITY.md).
+
 Pour reproduire un job en local, lance la commande correspondante (voir « Qualité du code »).
 
 ## Décisions techniques

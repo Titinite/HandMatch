@@ -1,0 +1,4 @@
+# gosu (image postgres officielle) : faille crypto/tls, non exploitable ici
+# car gosu ne fait aucune connexion TLS (il sert uniquement à changer d'utilisateur au démarrage).
+# À retirer dès que l'image officielle est reconstruite. Voir docs/securite-dependances.md.
+CVE-2025-68121 exp:2027-01-31
