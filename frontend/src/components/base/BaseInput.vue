@@ -9,6 +9,7 @@
       :type="type"
       :placeholder="placeholder"
       :autocomplete="autocomplete"
+      :inputmode="inputmode"
       :required="required"
       :aria-invalid="error ? 'true' : undefined"
       :aria-describedby="describedBy"
@@ -27,6 +28,7 @@ const props = withDefaults(
     type?: string;
     placeholder?: string;
     autocomplete?: string;
+    inputmode?: "numeric" | "text";
     hint?: string;
     required?: boolean;
     error?: string;
@@ -35,6 +37,7 @@ const props = withDefaults(
     type: "text",
     placeholder: undefined,
     autocomplete: undefined,
+    inputmode: undefined,
     hint: undefined,
     required: false,
     error: undefined,

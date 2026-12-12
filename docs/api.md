@@ -13,7 +13,7 @@ La session est portée par le cookie `handmatch_session` (`httpOnly`), posé à 
 | POST    | `/auth/logout`   | aucun                       | 204, cookie supprimé                |
 | GET     | `/auth/me`       | aucun                       | 200 `{ user }`, ou 401 sans session |
 
-- `role` : `club`, `joueur`, `entraineur`, `benevole` ou `parent`. `admin` est refusé.
+- `role` : `joueur`, `entraineur`, `benevole` ou `parent`. `club` passe par `/clubs/register` (un compte club doit avoir un club) et `admin` n'est jamais accepté.
 - `password` : 12 caractères minimum, 128 maximum.
 - `user` : `{ id, email, role }`.
 

@@ -4,6 +4,7 @@ import { computed, ref } from "vue";
 import type { RegistrableRole } from "@/domain/roles";
 import { api, ApiError } from "@/services/api";
 import type { AuthUser } from "@/types/auth";
+import type { ClubRegistrationPayload } from "@/types/club";
 
 interface UserResponse {
   user: AuthUser;
@@ -58,6 +59,13 @@ export const useAuthStore = defineStore("auth", () => {
     isLoaded.value = true;
   }
 
+  /** Crée le compte et le club en une seule requête ; le club reste en attente de vérification. */
+  async function registerClub(payload: ClubRegistrationPayload): Promise<void> {
+    const response = await api.post<UserResponse>("/clubs/register", payload);
+    user.value = response.user;
+    isLoaded.value = true;
+  }
+
   async function login(payload: { email: string; password: string }): Promise<void> {
     const response = await api.post<UserResponse>("/auth/login", payload);
     user.value = response.user;
@@ -69,5 +77,5 @@ export const useAuthStore = defineStore("auth", () => {
     user.value = null;
   }
 
-  return { user, isLoaded, isAuthenticated, ensureLoaded, register, login, logout };
+  return { user, isLoaded, isAuthenticated, ensureLoaded, register, registerClub, login, logout };
 });

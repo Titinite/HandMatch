@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { REGISTRABLE_ROLES } from "../domain/roles.js";
+import { SELF_REGISTRABLE_ROLES } from "../domain/roles.js";
 
 export const emailSchema = z
   .string({ error: "Adresse email requise" })
@@ -15,7 +15,7 @@ export const passwordSchema = z
 export const registerSchema = z.object({
   email: emailSchema,
   password: passwordSchema,
-  role: z.enum(REGISTRABLE_ROLES, { error: "Rôle invalide" }),
+  role: z.enum(SELF_REGISTRABLE_ROLES, { error: "Rôle invalide" }),
 });
 
 export const loginSchema = z.object({

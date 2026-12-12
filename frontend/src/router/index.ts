@@ -42,6 +42,30 @@ export const router = createRouter({
       meta: { title: "Inscription", guestOnly: true },
     },
     {
+      path: "/inscription-club",
+      name: "club-register",
+      component: () => import("@/pages/ClubRegisterPage.vue"),
+      meta: { title: "Inscription d'un club", guestOnly: true },
+    },
+    {
+      path: "/inscription-club/confirmation",
+      name: "club-registered",
+      component: () => import("@/pages/ClubRegisteredPage.vue"),
+      meta: { title: "Club en cours de vérification", roles: ["club"] },
+    },
+    {
+      path: "/inscription-club",
+      name: "club-register",
+      component: () => import("@/pages/ClubRegisterPage.vue"),
+      meta: { title: "Inscription d'un club", guestOnly: true },
+    },
+    {
+      path: "/inscription-club/confirmation",
+      name: "club-registered",
+      component: () => import("@/pages/ClubRegisteredPage.vue"),
+      meta: { title: "Club en cours de vérification", roles: ["club"] },
+    },
+    {
       path: "/compte",
       name: "account",
       component: () => import("@/pages/AccountPage.vue"),
