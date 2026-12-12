@@ -169,11 +169,11 @@ describe("GET /api/v1/auth/me et POST /api/v1/auth/logout", () => {
 
   it("renvoie l'utilisateur connecté, puis 401 après la déconnexion", async () => {
     const agent = request.agent(createApp());
-    await agent.post("/api/v1/auth/register").send(registerPayload({ role: "club" }));
+    await agent.post("/api/v1/auth/register").send(registerPayload({ role: "entraineur" }));
 
     const me = await agent.get("/api/v1/auth/me");
     expect(me.status).toBe(200);
-    expect(me.body.user).toMatchObject({ email: "joueur@exemple.fr", role: "club" });
+    expect(me.body.user).toMatchObject({ email: "joueur@exemple.fr", role: "entraineur" });
 
     const logout = await agent.post("/api/v1/auth/logout");
     expect(logout.status).toBe(204);

@@ -34,7 +34,7 @@ async function fillAndSubmit(
 ): Promise<void> {
   await wrapper.get("input[type='email']").setValue("club@exemple.fr");
   await wrapper.get("input[type='password']").setValue(password);
-  await wrapper.get("select").setValue("club");
+  await wrapper.get("select").setValue("joueur");
   await wrapper.get("form").trigger("submit");
   await flushPromises();
 }
@@ -60,7 +60,7 @@ describe("RegisterPage", () => {
     expect(api.post).toHaveBeenCalledWith("/auth/register", {
       email: "club@exemple.fr",
       password: PASSWORD,
-      role: "club",
+      role: "joueur",
     });
     expect(router.currentRoute.value.path).toBe("/");
   });

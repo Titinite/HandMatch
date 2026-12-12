@@ -1,6 +1,6 @@
 <template>
   <div class="container auth">
-    <BaseCard class="auth__card">
+    <BaseCard class="auth__card" :class="{ 'auth__card--wide': wide }">
       <h1 class="auth__title">{{ title }}</h1>
       <slot />
       <p class="auth__alternative">
@@ -13,7 +13,7 @@
 <script setup lang="ts">
 import BaseCard from "@/components/base/BaseCard.vue";
 
-defineProps<{ title: string }>();
+withDefaults(defineProps<{ title: string; wide?: boolean }>(), { wide: false });
 </script>
 
 <style scoped>
@@ -25,6 +25,10 @@ defineProps<{ title: string }>();
 .auth__card {
   width: 100%;
   max-width: 420px;
+}
+
+.auth__card--wide {
+  max-width: 600px;
 }
 
 .auth__title {

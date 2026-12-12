@@ -33,6 +33,9 @@
     <template #alternative>
       Déjà inscrit ?
       <RouterLink :to="{ name: 'login', query: route.query }">Se connecter</RouterLink>
+      <br />
+      Vous représentez un club ?
+      <RouterLink :to="{ name: 'club-register' }">Inscrire mon club</RouterLink>
     </template>
   </AuthPageLayout>
 </template>
@@ -46,8 +49,8 @@ import BaseButton from "@/components/base/BaseButton.vue";
 import BaseInput from "@/components/base/BaseInput.vue";
 import BaseSelect from "@/components/base/BaseSelect.vue";
 import { useFormErrors } from "@/composables/useFormErrors";
-import type { RegistrableRole } from "@/domain/roles";
-import { REGISTRABLE_ROLES, REGISTRATION_ROLE_OPTIONS } from "@/domain/roles";
+import type { SelfRegistrableRole } from "@/domain/roles";
+import { REGISTRATION_ROLE_OPTIONS, SELF_REGISTRABLE_ROLES } from "@/domain/roles";
 import { safeRedirect } from "@/router/guards";
 import { useAuthStore } from "@/stores/auth";
 
@@ -65,8 +68,8 @@ const password = ref("");
 const role = ref("");
 const isSubmitting = ref(false);
 
-function isRegistrableRole(value: string): value is RegistrableRole {
-  return (REGISTRABLE_ROLES as readonly string[]).includes(value);
+function isRegistrableRole(value: string): value is SelfRegistrableRole {
+  return (SELF_REGISTRABLE_ROLES as readonly string[]).includes(value);
 }
 
 // Validation de confort : le serveur reste la source de vérité.

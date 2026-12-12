@@ -53,6 +53,11 @@ export function useFormErrors() {
       return;
     }
 
+    if (error.code === "FFHB_ALREADY_USED") {
+      setFieldError("ffhbNumber", error.message);
+      return;
+    }
+
     formError.value =
       error.status === 0
         ? "Impossible de joindre le serveur. Vérifie ta connexion et réessaie."
