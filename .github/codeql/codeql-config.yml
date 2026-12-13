@@ -1,0 +1,6 @@
+name: HandMatch CodeQL
+
+# Les serveurs Express créés dans les tests (sans limitation de débit ni protection CSRF)
+# ne sont jamais déployés : ils produisaient des alertes à chaque nouveau test. Voir ADR-0019.
+paths-ignore:
+  - "**/*.test.ts"

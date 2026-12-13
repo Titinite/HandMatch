@@ -7,7 +7,7 @@
 | Dependabot                                 | PR de mise à jour (npm, Docker, Actions) et alertes de sécurité           |
 | `npm audit` (CI)                           | Contrôle des dépendances, informatif (échoue à partir de « haute »)       |
 | Trivy (workflow Scan Docker)               | Failles critiques corrigeables dans les images, chaque PR et chaque lundi |
-| CodeQL (configuration défaut)              | Analyse statique du code                                                  |
+| CodeQL (workflow codeql.yml)               | Analyse statique du code, fichiers de test exclus (ADR-0019)              |
 | Secret scanning, push protection, gitleaks | Aucun secret dans le dépôt (voir `docs/configuration.md`)                 |
 
 ## Routine

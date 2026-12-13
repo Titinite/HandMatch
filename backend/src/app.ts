@@ -4,6 +4,7 @@ import helmet from "helmet";
 
 import { config } from "./config/env.js";
 import { createCors } from "./middlewares/cors.js";
+import { createCrossSiteGuard } from "./middlewares/cross-site.js";
 import { errorHandler, notFoundHandler } from "./middlewares/error-handler.js";
 import type { RateLimitRules } from "./middlewares/rate-limit.js";
 import { createRateLimits } from "./middlewares/rate-limit.js";
@@ -28,6 +29,7 @@ export function createApp(options: AppOptions = {}): express.Express {
   app.use(helmet());
   app.use(createCors(options.corsOrigins ?? config.CORS_ORIGINS));
   app.use(requestLogger);
+  app.use("/api/v1", createCrossSiteGuard(options.corsOrigins ?? config.CORS_ORIGINS));
   app.use("/api/v1", limits.global);
   app.use(express.json({ limit: "100kb" }));
   app.use(cookieParser());
