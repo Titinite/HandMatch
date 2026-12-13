@@ -85,3 +85,7 @@ Index : `verification_status`, `city`, `name`.
 
 - Le numéro FFHB reste unique **même pour un club supprimé logiquement** : il ne peut pas être récupéré par un autre compte. La règle de libération ou d'anonymisation à la suppression du compte est à trancher dans le ticket dédié (HM-29).
 - Les recherches par nom ou par ville s'appuient pour l'instant sur des index simples ; une recherche insensible à la casse ou par fragment demandera un index adapté, au ticket concerné.
+
+### `club_verification_events`
+
+Journal des décisions de vérification : `club_id` (cascade), `reviewed_by` (`NULL` si le compte de l'administrateur est supprimé), `decision` (`verifie` ou `refuse`), `previous_status`, `note` (obligatoire pour un refus, contrainte `club_verification_events_note_check`), `created_at`. Index sur `(club_id, created_at)`.

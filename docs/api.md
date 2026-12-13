@@ -33,22 +33,38 @@ La session est portée par le cookie `handmatch_session` (`httpOnly`), posé à 
 - `email` sert à la fois de compte et de contact du club.
 - `club` : `{ id, name, city, verificationStatus, teams: [{ id, name, level, gender }] }`.
 
+## Administration des clubs
+
+Réservée au rôle `admin` (401 sans session, 403 pour un autre rôle). Détail : [`administration.md`](administration.md).
+
+| Méthode | Route                       | Corps                  | Réponse                                        |
+| ------- | --------------------------- | ---------------------- | ---------------------------------------------- |
+| GET     | `/admin/clubs`              | `?status=` (optionnel) | 200 `{ clubs }`, du plus ancien au plus récent |
+| GET     | `/admin/clubs/stats`        | aucun                  | 200 `{ counts }` par statut                    |
+| GET     | `/admin/clubs/:id`          | aucun                  | 200 `{ club }` avec le journal des décisions   |
+| POST    | `/admin/clubs/:id/decision` | `{ decision, note? }`  | 200 `{ club }`                                 |
+
+- `status` : `en_attente` (défaut) ou `refuse`. Chaque club a un champ `urgency` : `ok`, `soon` (36 h) ou `overdue` (48 h).
+- `decision` : `verifie` ou `refuse`. Le `note` (motif) est **obligatoire** pour un refus.
+
 ## Codes d'erreur
 
-| Statut | Code                  | Cas                                              |
-| ------ | --------------------- | ------------------------------------------------ |
-| 400    | `VALIDATION_ERROR`    | Données invalides (`details` : liste par champ)  |
-| 400    | `INVALID_JSON`        | Corps de requête qui n'est pas du JSON valide    |
-| 401    | `INVALID_CREDENTIALS` | Email ou mot de passe incorrect                  |
-| 401    | `UNAUTHENTICATED`     | Session absente, invalide ou expirée             |
-| 403    | `FORBIDDEN`           | Rôle insuffisant                                 |
-| 403    | `CLUB_NOT_VERIFIED`   | Action réservée aux clubs vérifiés               |
-| 403    | `CROSS_SITE_REQUEST`  | Requête modifiante provenant d'un autre site     |
-| 404    | `CLUB_NOT_FOUND`      | Aucun club associé au compte                     |
-| 409    | `EMAIL_ALREADY_USED`  | Email déjà inscrit (insensible à la casse)       |
-| 409    | `FFHB_ALREADY_USED`   | Numéro FFHB déjà associé à un club (sans détail) |
-| 413    | `PAYLOAD_TOO_LARGE`   | Corps de plus de 100 ko                          |
-| 429    | `TOO_MANY_REQUESTS`   | Limite de débit dépassée (en-tête `Retry-After`) |
+| Statut | Code                   | Cas                                              |
+| ------ | ---------------------- | ------------------------------------------------ |
+| 400    | `VALIDATION_ERROR`     | Données invalides (`details` : liste par champ)  |
+| 400    | `INVALID_JSON`         | Corps de requête qui n'est pas du JSON valide    |
+| 401    | `INVALID_CREDENTIALS`  | Email ou mot de passe incorrect                  |
+| 401    | `UNAUTHENTICATED`      | Session absente, invalide ou expirée             |
+| 403    | `FORBIDDEN`            | Rôle insuffisant                                 |
+| 403    | `CLUB_NOT_VERIFIED`    | Action réservée aux clubs vérifiés               |
+| 403    | `CROSS_SITE_REQUEST`   | Requête modifiante provenant d'un autre site     |
+| 404    | `CLUB_NOT_FOUND`       | Aucun club associé au compte                     |
+| 409    | `EMAIL_ALREADY_USED`   | Email déjà inscrit (insensible à la casse)       |
+| 409    | `FFHB_ALREADY_USED`    | Numéro FFHB déjà associé à un club (sans détail) |
+| 409    | `DECISION_NOT_ALLOWED` | Transition de statut impossible                  |
+| 409    | `CLUB_STATUS_CHANGED`  | Le statut a changé pendant la décision           |
+| 413    | `PAYLOAD_TOO_LARGE`    | Corps de plus de 100 ko                          |
+| 429    | `TOO_MANY_REQUESTS`    | Limite de débit dépassée (en-tête `Retry-After`) |
 
 ## Limites de débit
 

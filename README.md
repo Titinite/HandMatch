@@ -186,3 +186,4 @@ Le format est vérifié automatiquement à chaque commit (commitlint).
 | [`docs/configuration.md`](docs/configuration.md)               | Variables d'environnement, secrets et scan gitleaks                           |
 | [`docs/securite-dependances.md`](docs/securite-dependances.md) | Maintenance et sécurité des dépendances                                       |
 | [`docs/conception`](docs/conception)                           | Cahier des charges, charte graphique, juridique, maquettes, plan opérationnel |
+| [docs/administration.md](docs/administration.md)               | Compte administrateur et vérification des clubs                               |
