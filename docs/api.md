@@ -38,6 +38,7 @@ La session est portée par le cookie `handmatch_session` (`httpOnly`), posé à 
 | 401    | `INVALID_CREDENTIALS` | Email ou mot de passe incorrect                  |
 | 401    | `UNAUTHENTICATED`     | Session absente, invalide ou expirée             |
 | 403    | `FORBIDDEN`           | Rôle insuffisant                                 |
+| 403    | `CROSS_SITE_REQUEST`  | Requête modifiante provenant d'un autre site     |
 | 409    | `EMAIL_ALREADY_USED`  | Email déjà inscrit (insensible à la casse)       |
 | 409    | `FFHB_ALREADY_USED`   | Numéro FFHB déjà associé à un club (sans détail) |
 | 413    | `PAYLOAD_TOO_LARGE`   | Corps de plus de 100 ko                          |

@@ -35,3 +35,4 @@ Un ADR n'est **jamais réécrit**. Pour changer de décision, on écrit un nouve
 | [0015](0015-socle-de-securite-de-l-api.md)             | Socle de sécurité de l'API                                        | Acceptée |
 | [0016](0016-integration-continue-github-actions.md)    | Intégration continue avec GitHub Actions                          | Acceptée |
 | [0017](0017-securite-des-dependances-et-des-images.md) | Sécurité des dépendances et des images Docker                     | Acceptée |
+| [0019](0019-protection-csrf-et-analyse-codeql.md)      | Protection CSRF et analyse CodeQL sans les tests                  | Acceptée |
