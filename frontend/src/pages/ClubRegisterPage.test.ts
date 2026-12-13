@@ -117,7 +117,7 @@ describe("ClubRegisterPage", () => {
       email: "club@exemple.fr",
       password: PASSWORD,
     });
-    expect(router.currentRoute.value.name).toBe("club-registered");
+    expect(router.currentRoute.value.name).toBe("club-status");
   });
 
   it("retire une équipe de la liste, mais jamais la dernière", async () => {

@@ -142,7 +142,7 @@ async function submit(): Promise<void> {
       email: email.value.trim(),
       password: password.value,
     });
-    await router.push({ name: "club-registered" });
+    await router.push({ name: "club-status" });
   } catch (error) {
     handleApiError(error);
   } finally {
