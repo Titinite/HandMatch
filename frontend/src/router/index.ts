@@ -3,6 +3,8 @@ import { createRouter, createWebHistory } from "vue-router";
 
 import type { Role } from "@/domain/roles";
 import { useAuthStore } from "@/stores/auth";
+import { useClubStore } from "@/stores/club";
+import type { VerificationStatus } from "@/types/club";
 
 import { resolveGuard } from "./guards";
 
@@ -48,10 +50,10 @@ export const router = createRouter({
       meta: { title: "Inscription d'un club", guestOnly: true },
     },
     {
-      path: "/inscription-club/confirmation",
-      name: "club-registered",
-      component: () => import("@/pages/ClubRegisteredPage.vue"),
-      meta: { title: "Club en cours de vérification", roles: ["club"] },
+      path: "/club/statut",
+      name: "club-status",
+      component: () => import("@/pages/ClubStatusPage.vue"),
+      meta: { title: "Statut du club", roles: ["club"] },
     },
     {
       path: "/inscription-club",
@@ -60,10 +62,10 @@ export const router = createRouter({
       meta: { title: "Inscription d'un club", guestOnly: true },
     },
     {
-      path: "/inscription-club/confirmation",
-      name: "club-registered",
-      component: () => import("@/pages/ClubRegisteredPage.vue"),
-      meta: { title: "Club en cours de vérification", roles: ["club"] },
+      path: "/club/statut",
+      name: "club-status",
+      component: () => import("@/pages/ClubStatusPage.vue"),
+      meta: { title: "Statut du club", roles: ["club"] },
     },
     {
       path: "/compte",
@@ -91,9 +93,19 @@ export const router = createRouter({
 router.beforeEach(async (to) => {
   const auth = useAuthStore();
   await auth.ensureLoaded();
+
+  // Le statut du club n'est lu que pour les pages qui l'exigent.
+  let clubStatus: VerificationStatus | null = null;
+  if (to.meta.requiresVerifiedClub && auth.user?.role === "club") {
+    const club = useClubStore();
+    await club.ensureLoaded().catch(() => undefined);
+    clubStatus = club.status;
+  }
+
   return resolveGuard(to, {
     isAuthenticated: auth.isAuthenticated,
     role: auth.user?.role ?? null,
+    clubStatus,
   });
 });
 
@@ -112,5 +124,7 @@ declare module "vue-router" {
     guestOnly?: boolean;
     /** Page réservée à ces rôles (implique d'être connecté). */
     roles?: Role[];
+    /** Page réservée aux clubs dont le numéro FFHB est vérifié. */
+    requiresVerifiedClub?: boolean;
   }
 }

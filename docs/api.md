@@ -19,9 +19,13 @@ La session est portée par le cookie `handmatch_session` (`httpOnly`), posé à 
 
 ## Clubs
 
-| Méthode | Route             | Corps                                                | Réponse                       |
-| ------- | ----------------- | ---------------------------------------------------- | ----------------------------- |
-| POST    | `/clubs/register` | `{ name, city, ffhbNumber, teams, email, password }` | 201 `{ user, club }` + cookie |
+| Méthode | Route             | Corps                                                | Réponse                                |
+| ------- | ----------------- | ---------------------------------------------------- | -------------------------------------- |
+| GET     | `/clubs/me`       | aucun                                                | 200 `{ club }`, réservé au rôle `club` |
+| POST    | `/clubs/register` | `{ name, city, ffhbNumber, teams, email, password }` | 201 `{ user, club }` + cookie          |
+
+- `GET /clubs/me` : `club` = `{ id, name, city, ffhbNumber, verificationStatus, verificationNote, teams }`. `verificationNote` n'est renseigné que pour `refuse` et `suspendu`.
+- Les actions réservées aux clubs vérifiés répondent 403 `CLUB_NOT_VERIFIED` (`details.verificationStatus`) tant que le statut n'est pas `verifie`. Règles : [ADR-0018](adr/0018-regles-d-acces-selon-le-statut-du-club.md).
 
 - Crée dans une seule transaction le compte (rôle `club`, imposé par le serveur) et le club au statut `en_attente`. Si une étape échoue, rien n'est enregistré.
 - `ffhbNumber` : 7 chiffres (à confirmer avec l'annuaire fédéral). Le numéro est vérifié manuellement ensuite ([ADR-0010](adr/0010-verification-ffhb-manuelle.md)).
@@ -38,6 +42,8 @@ La session est portée par le cookie `handmatch_session` (`httpOnly`), posé à 
 | 401    | `INVALID_CREDENTIALS` | Email ou mot de passe incorrect                  |
 | 401    | `UNAUTHENTICATED`     | Session absente, invalide ou expirée             |
 | 403    | `FORBIDDEN`           | Rôle insuffisant                                 |
+| 403    | `CLUB_NOT_VERIFIED`   | Action réservée aux clubs vérifiés               |
+| 404    | `CLUB_NOT_FOUND`      | Aucun club associé au compte                     |
 | 409    | `EMAIL_ALREADY_USED`  | Email déjà inscrit (insensible à la casse)       |
 | 409    | `FFHB_ALREADY_USED`   | Numéro FFHB déjà associé à un club (sans détail) |
 | 413    | `PAYLOAD_TOO_LARGE`   | Corps de plus de 100 ko                          |

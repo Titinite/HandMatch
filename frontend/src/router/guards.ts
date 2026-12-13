@@ -1,10 +1,13 @@
 import type { RouteLocationNormalized, RouteLocationRaw } from "vue-router";
 
 import type { Role } from "@/domain/roles";
+import type { VerificationStatus } from "@/types/club";
 
 export interface GuardState {
   isAuthenticated: boolean;
   role: Role | null;
+  /** Statut du club du compte ; connu seulement pour les pages qui l'exigent. */
+  clubStatus?: VerificationStatus | null;
 }
 
 /** N'accepte qu'un chemin interne : empêche une redirection vers un autre site. */
@@ -33,6 +36,11 @@ export function resolveGuard(
 
   if (to.meta.roles && (state.role === null || !to.meta.roles.includes(state.role))) {
     return { name: "forbidden" };
+  }
+
+  // Échec fermé : un statut inconnu (lecture impossible) est traité comme non vérifié.
+  if (to.meta.requiresVerifiedClub && state.clubStatus !== "verifie") {
+    return { name: "club-status" };
   }
 
   return true;

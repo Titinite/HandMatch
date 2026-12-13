@@ -2,10 +2,9 @@ import type { PoolClient } from "pg";
 
 import { pool } from "../db/pool.js";
 import type { ClubGender, ClubLevel } from "../domain/club-levels.js";
+import type { VerificationStatus } from "../domain/club-status.js";
 import type { Role } from "../domain/roles.js";
 import type { User } from "./user.repository.js";
-
-export type VerificationStatus = "en_attente" | "verifie" | "refuse" | "suspendu";
 
 export interface ClubTeam {
   id: string;
