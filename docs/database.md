@@ -61,18 +61,19 @@ Règles :
 
 Un club par compte propriétaire (`user_id`, rôle `club` : vérifié par le service à l'inscription, pas par la base).
 
-| Colonne                                                                     | Type          | Remarque                                                                                                    |
-| --------------------------------------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------- |
-| `id`                                                                        | `uuid`        | Clé primaire                                                                                                |
-| `user_id`                                                                   | `uuid`        | Compte propriétaire ; unique ; suppression du compte en cascade                                             |
-| `name`, `city`                                                              | `text`        | Non vides                                                                                                   |
-| `ffhb_number`                                                               | `text`        | Unique, non vide, sans espace en début ou fin (protection contre l'usurpation)                              |
-| `founded_on`                                                                | `date`        | Optionnel                                                                                                   |
-| `contact_email`                                                             | `citext`      | Insensible à la casse                                                                                       |
-| `logo_path`                                                                 | `text`        | Optionnel                                                                                                   |
-| `verification_status`                                                       | `text`        | `en_attente` (défaut), `verifie`, `refuse`, `suspendu`                                                      |
-| `verification_reviewed_by`, `verification_reviewed_at`, `verification_note` |               | Traçabilité de la vérification manuelle (ADR-0010) ; le relecteur passe à `NULL` si son compte est supprimé |
-| `deleted_at`                                                                | `timestamptz` | Suppression logique                                                                                         |
+| Colonne                                                                     | Type          | Remarque                                                                                                                                                       |
+| --------------------------------------------------------------------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                                                                        | `uuid`        | Clé primaire                                                                                                                                                   |
+| `user_id`                                                                   | `uuid`        | Compte propriétaire ; unique ; suppression du compte en cascade                                                                                                |
+| `name`, `city`                                                              | `text`        | Non vides                                                                                                                                                      |
+| `ffhb_number`                                                               | `text`        | Unique, non vide, sans espace en début ou fin (protection contre l'usurpation)                                                                                 |
+| `founded_on`                                                                | `date`        | Optionnel                                                                                                                                                      |
+| `contact_email`                                                             | `citext`      | Insensible à la casse                                                                                                                                          |
+| `logo_path`                                                                 | `text`        | Optionnel                                                                                                                                                      |
+| `verification_status`                                                       | `text`        | `en_attente` (défaut), `verifie`, `refuse`, `suspendu`                                                                                                         |
+| `verification_requested_at`                                                 | `timestamptz` | Début de la demande de vérification en cours : inscription, ou dernière modification du numéro FFHB d'un club vérifié ou refusé (départ de l'échéance de 48 h) |
+| `verification_reviewed_by`, `verification_reviewed_at`, `verification_note` |               | Traçabilité de la vérification manuelle (ADR-0010) ; le relecteur passe à `NULL` si son compte est supprimé                                                    |
+| `deleted_at`                                                                | `timestamptz` | Suppression logique                                                                                                                                            |
 
 Index : `verification_status`, `city`, `name`.
 
@@ -88,4 +89,4 @@ Index : `verification_status`, `city`, `name`.
 
 ### `club_verification_events`
 
-Journal des décisions de vérification : `club_id` (cascade), `reviewed_by` (`NULL` si le compte de l'administrateur est supprimé), `decision` (`verifie` ou `refuse`), `previous_status`, `note` (obligatoire pour un refus, contrainte `club_verification_events_note_check`), `created_at`. Index sur `(club_id, created_at)`.
+Journal des décisions de vérification : `club_id` (cascade), `reviewed_by` (`NULL` si le compte de l'administrateur est supprimé), `decision` (`verifie`, `refuse`, ou `modification_ffhb` quand un club change son numéro FFHB), `previous_status`, `note` (obligatoire pour un refus, contrainte `club_verification_events_note_check`), `created_at`. Index sur `(club_id, created_at)`.

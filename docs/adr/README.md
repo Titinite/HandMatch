@@ -38,3 +38,4 @@ Un ADR n'est **jamais réécrit**. Pour changer de décision, on écrit un nouve
 | [0018](0018-regles-d-acces-selon-le-statut-du-club.md) | Règles d'accès selon le statut de vérification du club            | Acceptée |
 | [0019](0019-protection-csrf-et-analyse-codeql.md)      | Protection CSRF et analyse CodeQL sans les tests                  | Acceptée |
 | [0020](0020-verification-manuelle-des-clubs.md)        | Vérification manuelle des clubs : transitions et journal          | Acceptée |
+| [0021](0021-modification-du-profil-du-club.md)         | Modification du profil du club et nouvelle vérification           | Acceptée |

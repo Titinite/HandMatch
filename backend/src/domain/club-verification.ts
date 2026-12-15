@@ -4,6 +4,11 @@ export const VERIFICATION_DECISIONS = ["verifie", "refuse"] as const;
 
 export type VerificationDecision = (typeof VERIFICATION_DECISIONS)[number];
 
+/** Entrée de journal créée quand un club modifie son numéro FFHB (pas une décision d'administrateur). */
+export const FFHB_CHANGE_EVENT = "modification_ffhb";
+
+export type VerificationEventType = VerificationDecision | typeof FFHB_CHANGE_EVENT;
+
 /** Objectif d'activation annoncé aux clubs (ADR-0010). */
 export const VERIFICATION_TARGET_HOURS = 48;
 

@@ -1,10 +1,12 @@
 import { pool } from "../db/pool.js";
 import type { VerificationStatus } from "../domain/club-status.js";
 import { VERIFICATION_STATUSES } from "../domain/club-status.js";
-import type { VerificationDecision } from "../domain/club-verification.js";
+import type { VerificationDecision, VerificationEventType } from "../domain/club-verification.js";
 import type { ClubTeam } from "./club.repository.js";
 
 export interface AdminClubSummary {
+  /** Début de la demande de vérification en cours (inscription ou dernière modification du numéro FFHB). */
+  requestedAt: Date;
   id: string;
   name: string;
   city: string;
@@ -15,7 +17,7 @@ export interface AdminClubSummary {
 
 export interface VerificationEvent {
   id: string;
-  decision: VerificationDecision;
+  decision: VerificationEventType;
   previousStatus: VerificationStatus;
   note: string | null;
   createdAt: Date;
@@ -42,6 +44,7 @@ export interface ApplyDecisionInput {
 }
 
 interface SummaryRow {
+  verification_requested_at: Date;
   id: string;
   name: string;
   city: string;
@@ -58,7 +61,7 @@ interface DetailRow extends SummaryRow {
 
 interface EventRow {
   id: string;
-  decision: VerificationDecision;
+  decision: VerificationEventType;
   previous_status: VerificationStatus;
   note: string | null;
   created_at: Date;
@@ -72,6 +75,7 @@ function toSummary(row: SummaryRow): AdminClubSummary {
     city: row.city,
     ffhbNumber: row.ffhb_number,
     verificationStatus: row.verification_status,
+    requestedAt: row.verification_requested_at,
     createdAt: row.created_at,
   };
 }
@@ -79,10 +83,10 @@ function toSummary(row: SummaryRow): AdminClubSummary {
 /** Du plus ancien au plus récent : les demandes les plus anciennes sont à traiter en premier. */
 export async function listClubsByStatus(status: VerificationStatus): Promise<AdminClubSummary[]> {
   const { rows } = await pool.query<SummaryRow>(
-    `SELECT id, name, city, ffhb_number, verification_status, created_at
+    `SELECT id, name, city, ffhb_number, verification_status, created_at, verification_requested_at
      FROM clubs
      WHERE verification_status = $1 AND deleted_at IS NULL
-     ORDER BY created_at ASC`,
+     ORDER BY verification_requested_at ASC`,
     [status],
   );
   return rows.map(toSummary);
@@ -108,7 +112,7 @@ export async function findClubForReview(id: string): Promise<AdminClubDetail | n
   const { rows } = await pool.query<DetailRow>(
     `SELECT id, name, city, ffhb_number, contact_email,
             to_char(founded_on, 'YYYY-MM-DD') AS founded_on,
-            verification_status, verification_note, created_at
+            verification_status, verification_note, created_at, verification_requested_at
      FROM clubs
      WHERE id = $1 AND deleted_at IS NULL`,
     [id],

@@ -24,7 +24,8 @@ La session est portée par le cookie `handmatch_session` (`httpOnly`), posé à 
 | GET     | `/clubs/me`       | aucun                                                | 200 `{ club }`, réservé au rôle `club` |
 | POST    | `/clubs/register` | `{ name, city, ffhbNumber, teams, email, password }` | 201 `{ user, club }` + cookie          |
 
-- `GET /clubs/me` : `club` = `{ id, name, city, ffhbNumber, verificationStatus, verificationNote, teams }`. `verificationNote` n'est renseigné que pour `refuse` et `suspendu`.
+- `GET /clubs/me` : `club` = `{ id, name, city, ffhbNumber, contactEmail, foundedOn, verificationStatus, verificationNote, teams }`. `verificationNote` n'est renseigné que pour `refuse` et `suspendu`.
+- `PATCH /clubs/me` (rôle `club`) : corps `{ name?, city?, ffhbNumber?, foundedOn?, contactEmail? }`, au moins un champ ; 200 `{ club }`. `foundedOn` : `AAAA-MM-JJ`, pas dans le futur, `null` pour l'effacer. **Changer `ffhbNumber` remet le club en `en_attente`** (hors des listes publiques) et une entrée est ajoutée au journal ([ADR-0021](adr/0021-modification-du-profil-du-club.md)). Un club suspendu reçoit 403 `CLUB_SUSPENDED`. L'email de contact n'est pas l'email de connexion.
 - Les actions réservées aux clubs vérifiés répondent 403 `CLUB_NOT_VERIFIED` (`details.verificationStatus`) tant que le statut n'est pas `verifie`. Règles : [ADR-0018](adr/0018-regles-d-acces-selon-le-statut-du-club.md).
 
 - Crée dans une seule transaction le compte (rôle `club`, imposé par le serveur) et le club au statut `en_attente`. Si une étape échoue, rien n'est enregistré.
@@ -57,6 +58,7 @@ Réservée au rôle `admin` (401 sans session, 403 pour un autre rôle). Détail
 | 401    | `UNAUTHENTICATED`      | Session absente, invalide ou expirée             |
 | 403    | `FORBIDDEN`            | Rôle insuffisant                                 |
 | 403    | `CLUB_NOT_VERIFIED`    | Action réservée aux clubs vérifiés               |
+| 403    | `CLUB_SUSPENDED`       | Profil non modifiable : club suspendu            |
 | 403    | `CROSS_SITE_REQUEST`   | Requête modifiante provenant d'un autre site     |
 | 404    | `CLUB_NOT_FOUND`       | Aucun club associé au compte                     |
 | 409    | `EMAIL_ALREADY_USED`   | Email déjà inscrit (insensible à la casse)       |
