@@ -30,6 +30,9 @@
           </li>
           <template v-if="isLoaded">
             <template v-if="user">
+              <li v-if="user.role === 'admin'">
+                <RouterLink to="/admin/clubs" class="header__link">Administration</RouterLink>
+              </li>
               <li>
                 <RouterLink to="/compte" class="header__link">Mon compte</RouterLink>
               </li>
