@@ -46,7 +46,7 @@
             <th scope="col">Club</th>
             <th scope="col">Ville</th>
             <th scope="col">N° FFHB</th>
-            <th scope="col">Inscrit le</th>
+            <th scope="col">Demande du</th>
             <th scope="col">Ancienneté</th>
             <th v-if="status === 'en_attente'" scope="col">Échéance</th>
           </tr>
@@ -60,8 +60,8 @@
             </th>
             <td>{{ club.city }}</td>
             <td>{{ club.ffhbNumber }}</td>
-            <td>{{ formatDateTime(club.createdAt) }}</td>
-            <td>{{ formatAge(club.createdAt, now) }}</td>
+            <td>{{ formatDateTime(club.requestedAt) }}</td>
+            <td>{{ formatAge(club.requestedAt, now) }}</td>
             <td v-if="status === 'en_attente'">
               <BaseBadge :tone="URGENCY_BADGES[club.urgency].tone">
                 {{ URGENCY_BADGES[club.urgency].label }}

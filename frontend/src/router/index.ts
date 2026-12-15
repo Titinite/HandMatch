@@ -68,6 +68,12 @@ export const router = createRouter({
       meta: { title: "Fiche de vérification", roles: ["admin"] },
     },
     {
+      path: "/club/profil",
+      name: "club-profile",
+      component: () => import("@/pages/ClubProfilePage.vue"),
+      meta: { title: "Profil du club", roles: ["club"] },
+    },
+    {
       path: "/compte",
       name: "account",
       component: () => import("@/pages/AccountPage.vue"),

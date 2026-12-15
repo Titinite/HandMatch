@@ -17,12 +17,25 @@ export interface ClubRegistrationPayload {
 
 export type VerificationStatus = "en_attente" | "verifie" | "refuse" | "suspendu";
 
+/** Modification partielle du profil du club : seuls les champs présents sont envoyés. */
+export interface ClubProfilePatch {
+  name?: string;
+  city?: string;
+  ffhbNumber?: string;
+  /** `null` efface la date. */
+  foundedOn?: string | null;
+  contactEmail?: string;
+}
+
 export interface OwnClub {
   id: string;
   name: string;
   city: string;
   ffhbNumber: string;
   verificationStatus: VerificationStatus;
+  contactEmail: string;
+  /** Date de création du club (AAAA-MM-JJ). */
+  foundedOn: string | null;
   /** Renseigné par l'API seulement pour un club refusé ou suspendu. */
   verificationNote: string | null;
   teams: { id: string; name: string; level: string; gender: string }[];

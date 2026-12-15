@@ -17,6 +17,7 @@ function club(overrides: Partial<AdminClubSummary>): AdminClubSummary {
     ffhbNumber: "1234567",
     verificationStatus: "en_attente",
     createdAt: new Date(Date.now() - 3_600_000).toISOString(),
+    requestedAt: new Date(Date.now() - 3_600_000).toISOString(),
     urgency: "ok",
     ...overrides,
   };
