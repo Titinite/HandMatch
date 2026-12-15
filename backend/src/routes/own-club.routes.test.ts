@@ -18,6 +18,8 @@ function club(verificationStatus: VerificationStatus): OwnClub {
     name: "AS Handball Exemple",
     city: "Bordeaux",
     ffhbNumber: "1234567",
+    contactEmail: "club@exemple.fr",
+    foundedOn: "1998-05-01",
     verificationStatus,
     verificationNote: "Numéro introuvable à l'annuaire",
     teams: [{ id: "t1", name: "U18", level: "u18", gender: "mixte" }],

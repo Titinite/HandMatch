@@ -34,6 +34,7 @@ function summary(createdHoursAgo: number, name = "AS Exemple"): AdminClubSummary
     city: "Bordeaux",
     ffhbNumber: "1234567",
     verificationStatus: "en_attente",
+    requestedAt: new Date(Date.now() - createdHoursAgo * HOUR),
     createdAt: new Date(Date.now() - createdHoursAgo * HOUR),
   };
 }
@@ -97,6 +98,18 @@ describe("GET /api/v1/admin/clubs", () => {
     expect(listClubsByStatus).toHaveBeenCalledWith("en_attente");
     const body = response.body as { clubs: { urgency: string }[] };
     expect(body.clubs.map((club) => club.urgency)).toEqual(["overdue", "soon", "ok"]);
+  });
+
+  it("calcule l'urgence depuis la dernière demande, pas depuis l'inscription", async () => {
+    vi.mocked(listClubsByStatus).mockResolvedValue([
+      { ...summary(2, "Ancien club revérifié"), createdAt: new Date(Date.now() - 900 * HOUR) },
+    ]);
+
+    const response = await request(createApp())
+      .get("/api/v1/admin/clubs")
+      .set("Cookie", await cookie("admin"));
+
+    expect(response.body.clubs[0].urgency).toBe("ok");
   });
 
   it("liste les clubs refusés à la demande, sans urgence", async () => {

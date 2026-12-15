@@ -26,7 +26,7 @@ export async function listClubs(
   return clubs.map((club) => ({
     ...club,
     // L'échéance de 48 h ne concerne que les demandes en attente.
-    urgency: status === "en_attente" ? getVerificationUrgency(club.createdAt, now) : "ok",
+    urgency: status === "en_attente" ? getVerificationUrgency(club.requestedAt, now) : "ok",
   }));
 }
 
