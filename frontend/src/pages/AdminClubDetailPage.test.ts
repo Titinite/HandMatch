@@ -19,6 +19,7 @@ function detail(status: VerificationStatus): AdminClubDetail {
     ffhbNumber: "1234567",
     verificationStatus: status,
     createdAt: "2026-12-10T09:00:00.000Z",
+    requestedAt: "2026-12-12T09:00:00.000Z",
     contactEmail: "club@exemple.fr",
     foundedOn: "1998-01-01",
     verificationNote: null,

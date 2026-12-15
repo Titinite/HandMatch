@@ -1,4 +1,8 @@
-import type { VerificationDecision, VerificationUrgency } from "@/types/admin";
+import type {
+  VerificationDecision,
+  VerificationEventType,
+  VerificationUrgency,
+} from "@/types/admin";
 import type { VerificationStatus } from "@/types/club";
 
 export type BadgeTone = "neutral" | "pending" | "accepted" | "refused";
@@ -19,9 +23,16 @@ export const URGENCY_BADGES: Record<VerificationUrgency, { label: string; tone: 
   overdue: { label: "En retard (48 h dépassées)", tone: "refused" },
 };
 
-export const DECISION_LABELS: Record<VerificationDecision, string> = {
+export const EVENT_LABELS: Record<VerificationEventType, string> = {
   verifie: "Validé",
   refuse: "Refusé",
+  modification_ffhb: "Numéro FFHB modifié",
+};
+
+export const EVENT_TONES: Record<VerificationEventType, BadgeTone> = {
+  verifie: "accepted",
+  refuse: "refused",
+  modification_ffhb: "pending",
 };
 
 /** Décisions possibles selon le statut (miroir des règles du backend, ADR-0020). */

@@ -5,16 +5,19 @@
     <ol v-else class="history__list">
       <li v-for="event in events" :key="event.id" class="history__item">
         <p class="history__head">
-          <BaseBadge :tone="event.decision === 'verifie' ? 'accepted' : 'refused'">
-            {{ DECISION_LABELS[event.decision] }}
+          <BaseBadge :tone="EVENT_TONES[event.decision]">
+            {{ EVENT_LABELS[event.decision] }}
           </BaseBadge>
           <time :datetime="event.createdAt">{{ formatDateTime(event.createdAt) }}</time>
         </p>
         <p class="history__meta">
-          Par {{ event.reviewerEmail ?? "un administrateur supprimé" }} · statut précédent :
+          Par {{ event.reviewerEmail ?? "un compte supprimé" }} · statut précédent :
           {{ STATUS_BADGES[event.previousStatus].label }}
         </p>
-        <p v-if="event.note" class="history__note"><strong>Motif :</strong> {{ event.note }}</p>
+        <p v-if="event.note" class="history__note">
+          <strong>{{ event.decision === "refuse" ? "Motif :" : "Détail :" }}</strong>
+          {{ event.note }}
+        </p>
       </li>
     </ol>
   </section>
@@ -22,7 +25,12 @@
 
 <script setup lang="ts">
 import BaseBadge from "@/components/base/BaseBadge.vue";
-import { DECISION_LABELS, formatDateTime, STATUS_BADGES } from "@/domain/club-verification";
+import {
+  EVENT_LABELS,
+  EVENT_TONES,
+  formatDateTime,
+  STATUS_BADGES,
+} from "@/domain/club-verification";
 import type { VerificationEvent } from "@/types/admin";
 
 defineProps<{ events: VerificationEvent[] }>();

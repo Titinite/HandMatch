@@ -7,6 +7,7 @@
     <p v-else-if="loadError" class="status__error" role="alert">{{ loadError }}</p>
     <div v-else-if="club.club" class="status__content">
       <ClubStatusBanner :status="club.club.verificationStatus" :note="club.club.verificationNote" />
+      <RouterLink :to="{ name: 'club-profile' }">Modifier le profil du club</RouterLink>
       <RouterLink :to="{ name: 'account' }">Voir mon compte</RouterLink>
     </div>
   </div>

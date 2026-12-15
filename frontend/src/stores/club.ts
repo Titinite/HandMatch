@@ -3,7 +3,7 @@ import { computed, ref } from "vue";
 
 import { api } from "@/services/api";
 import { useAuthStore } from "@/stores/auth";
-import type { OwnClub, VerificationStatus } from "@/types/club";
+import type { ClubProfilePatch, OwnClub, VerificationStatus } from "@/types/club";
 
 interface OwnClubResponse {
   club: OwnClub;
@@ -38,5 +38,13 @@ export const useClubStore = defineStore("club", () => {
     await refresh();
   }
 
-  return { club, status, ensureLoaded, refresh };
+  /** Enregistre les modifications du profil et met à jour le club en mémoire. */
+  async function updateProfile(patch: ClubProfilePatch): Promise<OwnClub> {
+    const response = await api.patch<OwnClubResponse>("/clubs/me", patch);
+    club.value = response.club;
+    loadedFor.value = auth.user?.id ?? null;
+    return response.club;
+  }
+
+  return { club, status, ensureLoaded, refresh, updateProfile };
 });

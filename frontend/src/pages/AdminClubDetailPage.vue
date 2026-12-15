@@ -42,6 +42,10 @@
             <dd>{{ formatDateTime(club.createdAt) }}</dd>
           </div>
           <div>
+            <dt>Dernière demande de vérification</dt>
+            <dd>{{ formatDateTime(club.requestedAt) }}</dd>
+          </div>
+          <div>
             <dt>Équipes</dt>
             <dd>
               <ul class="detail__teams">
