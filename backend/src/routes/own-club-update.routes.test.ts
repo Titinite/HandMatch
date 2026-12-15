@@ -81,7 +81,7 @@ describe("PATCH /api/v1/clubs/me", () => {
     expect(applyClubPatch).toHaveBeenCalledWith("u1", { foundedOn: null });
   });
 
-  it.each([
+  it.each<[Record<string, unknown>, string]>([
     [{}, "aucune modification"],
     [{ name: "A" }, "nom trop court"],
     [{ ffhbNumber: "12" }, "numéro FFHB invalide"],
