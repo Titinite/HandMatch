@@ -15,7 +15,7 @@ export interface AdminClubSummary {
   createdAt: Date;
 }
 
-export interface VerificationEvent {
+interface VerificationEvent {
   id: string;
   decision: VerificationEventType;
   previousStatus: VerificationStatus;

@@ -10,10 +10,10 @@ export const FFHB_CHANGE_EVENT = "modification_ffhb";
 export type VerificationEventType = VerificationDecision | typeof FFHB_CHANGE_EVENT;
 
 /** Objectif d'activation annoncé aux clubs (ADR-0010). */
-export const VERIFICATION_TARGET_HOURS = 48;
+const VERIFICATION_TARGET_HOURS = 48;
 
 /** À partir de ce délai, une demande est signalée comme proche de l'échéance. */
-export const VERIFICATION_WARNING_HOURS = 36;
+const VERIFICATION_WARNING_HOURS = 36;
 
 export type VerificationUrgency = "ok" | "soon" | "overdue";
 

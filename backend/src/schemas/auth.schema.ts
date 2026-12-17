@@ -25,6 +25,3 @@ export const loginSchema = z.object({
     .min(1, "Mot de passe requis")
     .max(128, "Mot de passe invalide"),
 });
-
-export type RegisterInput = z.infer<typeof registerSchema>;
-export type LoginInput = z.infer<typeof loginSchema>;

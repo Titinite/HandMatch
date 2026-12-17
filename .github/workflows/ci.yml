@@ -36,6 +36,27 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
 
+  unused-code:
+    name: Code inutilisé (${{ matrix.workspace }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        workspace: [backend, frontend]
+    defaults:
+      run:
+        working-directory: ${{ matrix.workspace }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: ${{ matrix.workspace }}/package-lock.json
+      - run: npm ci
+      - run: npm run knip
+
   test-backend:
     name: Tests (backend)
     runs-on: ubuntu-latest
