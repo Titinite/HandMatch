@@ -17,6 +17,7 @@ docker compose exec backend npm run migrate:up           # applique toutes les m
 docker compose exec backend npm run migrate:down -- 1    # annule la dernière migration
 docker compose exec backend npm run migrate:down -- 2    # annule les deux dernières
 docker compose exec backend npm run seed                 # comptes de test (dev uniquement)
+docker compose exec backend npm run seed:clubs           # clubs de test (dev uniquement)
 ```
 
 ## Créer une migration

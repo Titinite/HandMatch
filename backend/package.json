@@ -22,6 +22,7 @@
     "migrate:down": "npm run migrate -- down",
     "migrate:create": "npm run migrate -- create",
     "seed": "tsx src/db/seed.ts",
+    "seed:clubs": "tsx src/db/seed-clubs.ts",
     "admin:create": "tsx src/db/create-admin.ts"
   },
   "dependencies": {
