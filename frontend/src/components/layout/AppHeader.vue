@@ -62,7 +62,7 @@ import { storeToRefs } from "pinia";
 import { watch } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 
-import BrandLogo from "@/components/BrandLogo.vue";
+import BrandLogo from "@/components/layout/BrandLogo.vue";
 import { useAuthStore } from "@/stores/auth";
 import { useUiStore } from "@/stores/ui";
 

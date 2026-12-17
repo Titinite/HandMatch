@@ -1,5 +1,5 @@
-import type { ClubGender, ClubLevel } from "../domain/club-levels.js";
-import type { VerificationStatus } from "../domain/club-status.js";
+import type { ClubGender, ClubLevel } from "../../../domain/club-levels.js";
+import type { VerificationStatus } from "../../../domain/club-status.js";
 
 /** Les numéros FFHB de test commencent par 999 : ils ne correspondent à aucun vrai club. */
 export const FAKE_FFHB_PREFIX = "999";
