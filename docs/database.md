@@ -91,3 +91,41 @@ Index : `verification_status`, `city`, `name`.
 ### `club_verification_events`
 
 Journal des décisions de vérification : `club_id` (cascade), `reviewed_by` (`NULL` si le compte de l'administrateur est supprimé), `decision` (`verifie`, `refuse`, ou `modification_ffhb` quand un club change son numéro FFHB), `previous_status`, `note` (obligatoire pour un refus, contrainte `club_verification_events_note_check`), `created_at`. Index sur `(club_id, created_at)`.
+
+## Tables des profils
+
+Profils des joueurs, entraîneurs et bénévoles ([ADR-0023](adr/0023-modele-de-donnees-des-profils.md)). Les tables de liaison (`profile_positions`, `profile_sought_levels`) et `legal_acceptances` n'ont pas de `created_at` / `updated_at` : elles sont immuables (on ajoute ou on retire une ligne).
+
+### `profiles`
+
+| Colonne                   | Type          | Notes                                                                                                   |
+| ------------------------- | ------------- | ------------------------------------------------------------------------------------------------------- |
+| `user_id`                 | `uuid`        | Unique, cascade. Le profil existe pour les rôles `joueur`, `entraineur`, `benevole` (règle applicative) |
+| `first_name`, `last_name` | `text`        | Non vides. Le nom de famille n'est jamais montré aux autres utilisateurs                                |
+| `date_of_birth`           | `date`        | Dans le passé. Sa visibilité dépend de l'âge (epic protection des mineurs)                              |
+| `phone`                   | `text`        | Optionnel                                                                                               |
+| `commune_id`              | `uuid`        | Sans clé étrangère jusqu'au référentiel des communes (HM-37)                                            |
+| `mobility_km`             | `integer`     | 0 à 200, 20 par défaut                                                                                  |
+| `about`                   | `text`        | 2 000 caractères maximum                                                                                |
+| `is_available`            | `boolean`     | `false` par défaut                                                                                      |
+| `photo_path`              | `text`        | Optionnel                                                                                               |
+| `slug`                    | `text`        | Unique, minuscules, chiffres et tirets ; construit sur le prénom, jamais le nom de famille              |
+| `status`                  | `text`        | `actif` (défaut), `en_attente_consentement`, `desactive`, `suppression_demandee`                        |
+| `deletion_requested_at`   | `timestamptz` | Date de la demande de suppression                                                                       |
+
+Index : `status`, `commune_id`.
+
+### Tables liées
+
+- `profile_positions` : postes (`gardien`, `ailier_gauche`, `ailier_droit`, `arriere_gauche`, `arriere_droit`, `demi_centre`, `pivot`), clé primaire `(profile_id, position)`.
+- `profile_sought_levels` : niveaux recherchés, mêmes codes que `CLUB_LEVEL_CODES` (un test vérifie la cohérence).
+- `career_entries` : carrière (`club_name`, `start_year`, `end_year`, `NULL` = en cours). `start_year <= end_year` (`career_entries_years_check`).
+- `legal_acceptances` : preuve d'acceptation, clé primaire `(user_id, document, version)`, `document` vaut `cgu` ou `privacy`. Supprimée avec le compte.
+
+### Tests des contraintes
+
+`backend/src/db/schema.test.ts` vérifie les contraintes sur une vraie base. Il est ignoré sans `TEST_DATABASE_URL` (défini en CI). En local, depuis le conteneur (chaque test est annulé en fin de transaction) :
+
+```bash
+docker compose exec backend sh -c 'TEST_DATABASE_URL=$DATABASE_URL npx vitest run src/db/schema.test.ts'
+```
