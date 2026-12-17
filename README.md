@@ -76,6 +76,18 @@ Le seed crée un compte par rôle (`club`, `joueur`, `entraineur`, `benevole`, `
 
 Ces comptes n'existent qu'en développement : le seed refuse de s'exécuter en production.
 
+### Clubs de test
+
+```bash
+docker compose exec backend npm run seed:clubs
+```
+
+Crée dix clubs fictifs autour de Bordeaux, avec leurs équipes et leur journal de vérification : 6 vérifiés, 2 en attente (dont une demande « en retard » et une « proche de l'échéance »), 1 refusé et 1 suspendu. Le script est rejouable (un club déjà présent est ignoré) et refuse de s'exécuter en production.
+
+- Chaque club a son compte `club-<nom>@handmatch.test` (mot de passe `HandMatch-dev-1`) ; « Handball Club Garonne » est rattaché au compte `club@handmatch.test`.
+- Les numéros FFHB `9990001` à `9990010` sont factices : le préfixe `999` est réservé aux données de test.
+- La liste complète est dans [`backend/src/db/seed-clubs-data.ts`](backend/src/db/seed-clubs-data.ts).
+
 ### Arrêter et nettoyer
 
 - `Ctrl+C` arrête la stack ; `docker compose down` supprime les conteneurs et conserve les données.
@@ -113,6 +125,7 @@ Backend : architecture en couches (routes, controllers, services, repositories).
 | `dev`                                            |    ✓    |    ✓     | Serveur de développement (déjà lancé par Docker)         |
 | `migrate:up` / `migrate:down` / `migrate:create` |    ✓    |          | Migrations (voir [`docs/database.md`](docs/database.md)) |
 | `seed`                                           |    ✓    |          | Comptes de test (développement uniquement)               |
+| `seed:clubs`                                     |    ✓    |          | Clubs de test (développement uniquement)                 |
 
 Les commandes de base de données se lancent dans le conteneur : `docker compose exec backend npm run <commande>`.
 
