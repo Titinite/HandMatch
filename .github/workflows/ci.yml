@@ -77,6 +77,8 @@ jobs:
           --health-retries 10
     env:
       DATABASE_URL: postgres://test:test@localhost:5432/test
+      # Active les tests de contraintes qui s'exécutent sur la vraie base.
+      TEST_DATABASE_URL: postgres://test:test@localhost:5432/test
     defaults:
       run:
         working-directory: backend
