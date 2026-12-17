@@ -19,5 +19,3 @@ export const decisionSchema = z
     path: ["note"],
     error: "Le motif du refus est obligatoire",
   });
-
-export type DecisionInput = z.infer<typeof decisionSchema>;

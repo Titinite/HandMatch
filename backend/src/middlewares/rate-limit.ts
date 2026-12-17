@@ -3,7 +3,7 @@ import { rateLimit } from "express-rate-limit";
 
 import { AppError } from "../utils/app-error.js";
 
-export interface LimitRule {
+interface LimitRule {
   windowMs: number;
   limit: number;
 }
@@ -16,7 +16,7 @@ export interface RateLimitRules {
 
 const MINUTE = 60_000;
 
-export const DEFAULT_RATE_LIMITS: RateLimitRules = {
+const DEFAULT_RATE_LIMITS: RateLimitRules = {
   global: { windowMs: 15 * MINUTE, limit: 300 },
   login: { windowMs: 15 * MINUTE, limit: 10 },
   register: { windowMs: 60 * MINUTE, limit: 5 },

@@ -6,19 +6,19 @@ import { emailSchema, passwordSchema } from "./auth.schema.js";
 /** 7 chiffres selon la maquette : à confirmer avec l'annuaire fédéral. */
 const FFHB_NUMBER_PATTERN = /^\d{7}$/;
 
-export const clubNameSchema = z
+const clubNameSchema = z
   .string({ error: "Nom du club requis" })
   .trim()
   .min(2, "Le nom du club est trop court")
   .max(100, "Le nom du club est trop long");
 
-export const clubCitySchema = z
+const clubCitySchema = z
   .string({ error: "Ville requise" })
   .trim()
   .min(2, "La ville est trop courte")
   .max(100, "La ville est trop longue");
 
-export const ffhbNumberSchema = z
+const ffhbNumberSchema = z
   .string({ error: "Numéro FFHB requis" })
   .trim()
   .regex(FFHB_NUMBER_PATTERN, "Le numéro FFHB doit contenir 7 chiffres");
@@ -65,4 +65,3 @@ export const updateClubSchema = z
   });
 
 export type RegisterClubInput = z.infer<typeof registerClubSchema>;
-export type UpdateClubInput = z.infer<typeof updateClubSchema>;

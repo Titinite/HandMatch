@@ -16,7 +16,7 @@ export const CLUB_LEVEL_CODES = [
 
 export type ClubLevel = (typeof CLUB_LEVEL_CODES)[number];
 
-export const CLUB_LEVEL_LABELS: Record<ClubLevel, string> = {
+const CLUB_LEVEL_LABELS: Record<ClubLevel, string> = {
   nationale_1: "Nationale 1",
   nationale_2: "Nationale 2",
   nationale_3: "Nationale 3",
@@ -36,7 +36,7 @@ export const CLUB_GENDER_CODES = ["masculin", "feminin", "mixte"] as const;
 export type ClubGender = (typeof CLUB_GENDER_CODES)[number];
 
 /** Accordés avec « équipe » : « Régionale 1 féminine ». */
-export const CLUB_GENDER_LABELS: Record<ClubGender, string> = {
+const CLUB_GENDER_LABELS: Record<ClubGender, string> = {
   masculin: "masculine",
   feminin: "féminine",
   mixte: "mixte",

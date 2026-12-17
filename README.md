@@ -127,6 +127,8 @@ Backend : architecture en couches (routes, controllers, services, repositories).
 | `seed`                                           |    ✓    |          | Comptes de test (développement uniquement)               |
 | `seed:clubs`                                     |    ✓    |          | Clubs de test (développement uniquement)                 |
 
+`npm run knip` (dans `backend/` ou `frontend/`) détecte le code, les exports et les dépendances inutilisés. La CI l'exécute à titre informatif.
+
 Les commandes de base de données se lancent dans le conteneur : `docker compose exec backend npm run <commande>`.
 
 ### Hooks Git
