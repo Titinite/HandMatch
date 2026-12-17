@@ -1,9 +1,9 @@
 /** Âge à partir duquel une personne est majeure. */
-export const ADULT_AGE = 18;
+const ADULT_AGE = 18;
 /** Dernier âge (inclus) pour lequel l'accord d'un parent ou tuteur est requis. */
-export const PARENTAL_CONSENT_MAX_AGE = 15;
+const PARENTAL_CONSENT_MAX_AGE = 15;
 /** Âge maximal plausible pour une date de naissance. */
-export const MAX_PLAUSIBLE_AGE = 100;
+const MAX_PLAUSIBLE_AGE = 100;
 
 const PARIS_TIMEZONE = "Europe/Paris";
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -47,23 +47,17 @@ export function getAge(dateOfBirth: string, today: string = todayInParis()): num
 }
 
 /** Tout mineur (moins de 18 ans) a un profil à visibilité restreinte. */
-export function isMinor(dateOfBirth: string, today: string = todayInParis()): boolean {
+function isMinor(dateOfBirth: string, today: string = todayInParis()): boolean {
   return getAge(dateOfBirth, today) < ADULT_AGE;
 }
 
 /** L'accord d'un parent ou tuteur est requis jusqu'à 15 ans inclus. */
-export function requiresParentalConsent(
-  dateOfBirth: string,
-  today: string = todayInParis(),
-): boolean {
+function requiresParentalConsent(dateOfBirth: string, today: string = todayInParis()): boolean {
   return getAge(dateOfBirth, today) <= PARENTAL_CONSENT_MAX_AGE;
 }
 
 /** Le contact d'un mineur passe par son parent ou tuteur. */
-export function requiresParentContact(
-  dateOfBirth: string,
-  today: string = todayInParis(),
-): boolean {
+function requiresParentContact(dateOfBirth: string, today: string = todayInParis()): boolean {
   return isMinor(dateOfBirth, today);
 }
 

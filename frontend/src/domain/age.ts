@@ -1,7 +1,7 @@
 /** Seuils légaux, identiques au backend (backend/src/domain/age.ts, ADR-0024). */
-export const ADULT_AGE = 18;
-export const PARENTAL_CONSENT_MAX_AGE = 15;
-export const MAX_PLAUSIBLE_AGE = 100;
+const ADULT_AGE = 18;
+const PARENTAL_CONSENT_MAX_AGE = 15;
+const MAX_PLAUSIBLE_AGE = 100;
 
 const PARIS_TIMEZONE = "Europe/Paris";
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
