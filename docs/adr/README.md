@@ -41,3 +41,4 @@ Un ADR n'est **jamais réécrit**. Pour changer de décision, on écrit un nouve
 | [0021](0021-modification-du-profil-du-club.md)         | Modification du profil du club et nouvelle vérification           | Acceptée |
 | [0022](0022-organisation-du-code.md)                   | Organisation du code (pages par domaine, seeds)                   | Acceptée |
 | [0023](0023-modele-de-donnees-des-profils.md)          | Modèle de données des profils                                     | Acceptée |
+| [0024](0024-age-et-statut-majeur-mineur.md)            | Calcul de l'âge et du statut majeur/mineur                        | Acceptée |
