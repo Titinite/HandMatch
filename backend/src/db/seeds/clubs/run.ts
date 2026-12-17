@@ -1,16 +1,16 @@
 import { hash } from "@node-rs/argon2";
 import type pg from "pg";
 
-import { buildTeamName } from "../domain/club-levels.js";
-import type { SeedClub } from "./seed-clubs-data.js";
-import { SEED_CLUBS } from "./seed-clubs-data.js";
+import { buildTeamName } from "../../../domain/club-levels.js";
+import type { SeedClub } from "./data.js";
+import { SEED_CLUBS } from "./data.js";
 import {
   ADMIN_SEED_EMAIL,
   assertDevelopment,
   connectFromEnv,
   ensureUser,
   SEED_PASSWORD,
-} from "./seed-shared.js";
+} from "../shared.js";
 
 const HOUR_MS = 3_600_000;
 /** Délai entre la demande et la décision, pour les clubs déjà traités. */

@@ -7,5 +7,5 @@
 <script setup lang="ts">
 import { RouterView } from "vue-router";
 
-import DefaultLayout from "@/layouts/DefaultLayout.vue";
+import DefaultLayout from "@/components/layout/DefaultLayout.vue";
 </script>

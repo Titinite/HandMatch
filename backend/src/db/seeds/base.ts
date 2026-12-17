@@ -1,6 +1,6 @@
 import { hash } from "@node-rs/argon2";
 
-import { assertDevelopment, connectFromEnv, ensureUser, SEED_PASSWORD } from "./seed-shared.js";
+import { assertDevelopment, connectFromEnv, ensureUser, SEED_PASSWORD } from "./shared.js";
 
 const ROLES = ["club", "joueur", "entraineur", "benevole", "parent", "admin"] as const;
 

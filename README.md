@@ -86,7 +86,7 @@ Crée dix clubs fictifs autour de Bordeaux, avec leurs équipes et leur journal 
 
 - Chaque club a son compte `club-<nom>@handmatch.test` (mot de passe `HandMatch-dev-1`) ; « Handball Club Garonne » est rattaché au compte `club@handmatch.test`.
 - Les numéros FFHB `9990001` à `9990010` sont factices : le préfixe `999` est réservé aux données de test.
-- La liste complète est dans [`backend/src/db/seed-clubs-data.ts`](backend/src/db/seed-clubs-data.ts).
+- La liste complète est dans [`backend/src/db/seeds/clubs/data.ts`](backend/src/db/seeds/clubs/data.ts).
 
 ### Arrêter et nettoyer
 
@@ -109,7 +109,7 @@ HandMatch/
 └── .env.example        Variables d'environnement (valeurs factices)
 ```
 
-Backend : architecture en couches (routes, controllers, services, repositories). Frontend : pages dans `src/pages`, composants de base dans `src/components/base`, tokens de design dans `src/assets/styles/tokens.css` ; les blocs d'un composant suivent l'ordre template, script, style. Les règles d'accès d'une page se déclarent dans les `meta` de sa route (`requiresAuth`, `guestOnly`, `roles`) : voir [ADR-0014](docs/adr/0014-authentification-cote-frontend.md).
+Backend : architecture en couches (routes, controllers, services, repositories). Frontend : pages rangées par domaine dans `src/pages/<domaine>/` (voir [ADR-0022](docs/adr/0022-organisation-du-code.md)), composants de base dans `src/components/base`, tokens de design dans `src/assets/styles/tokens.css` ; les blocs d'un composant suivent l'ordre template, script, style. Les règles d'accès d'une page se déclarent dans les `meta` de sa route (`requiresAuth`, `guestOnly`, `roles`) : voir [ADR-0014](docs/adr/0014-authentification-cote-frontend.md).
 
 ## Scripts
 

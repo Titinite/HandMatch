@@ -10,7 +10,7 @@ Le frontend doit rester cohérent avec la charte graphique, lisible pour un dév
 
 ## Décision
 
-- Les pages vivent dans `src/pages/` et portent le suffixe `Page` ; les composants de base sont dans `src/components/base/` (préfixe `Base`).
+- Les pages vivent dans `src/pages/` (en sous-dossiers par domaine depuis l'[ADR-0022](0022-organisation-du-code.md)) et portent le suffixe `Page` ; les composants de base sont dans `src/components/base/` (préfixe `Base`).
 - Les blocs d'un composant Vue suivent l'ordre `template`, `script`, `style`, imposé par ESLint (`vue/block-order`).
 - Les couleurs sont définies **uniquement** dans `assets/styles/tokens.css` ; les composants n'utilisent que des variables. Un test interdit les couleurs brutes ailleurs, et réserve les couleurs de protection des mineurs à ce fichier.
 - Les paires texte et fond des tokens sont vérifiées par un test de contraste AA. Écarts à la charte : texte du bouton principal en marine sur orange (≈ 4,9:1 au lieu de ≈ 2,9:1), et teintes plus foncées du vert « accepté » et de l'orange « en attente ».

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { CLUB_GENDER_CODES, CLUB_LEVEL_CODES } from "../domain/club-levels.js";
-import { VERIFICATION_STATUSES } from "../domain/club-status.js";
-import { FAKE_FFHB_PREFIX, SEED_CLUBS } from "./seed-clubs-data.js";
+import { CLUB_GENDER_CODES, CLUB_LEVEL_CODES } from "../../../domain/club-levels.js";
+import { VERIFICATION_STATUSES } from "../../../domain/club-status.js";
+import { FAKE_FFHB_PREFIX, SEED_CLUBS } from "./data.js";
 
 describe("SEED_CLUBS", () => {
   it("compte une dizaine de clubs", () => {
