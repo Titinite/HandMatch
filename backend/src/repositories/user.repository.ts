@@ -1,3 +1,5 @@
+import type { PoolClient } from "pg";
+
 import { pool } from "../db/pool.js";
 import type { Role } from "../domain/roles.js";
 
@@ -54,6 +56,21 @@ export async function findUserById(id: string): Promise<User | null> {
 /** Lève l'erreur PostgreSQL 23505 si l'email existe déjà. */
 export async function createUser(input: CreateUserInput): Promise<User> {
   const { rows } = await pool.query<PublicUserRow>(
+    `INSERT INTO users (email, password_hash, role)
+     VALUES ($1, $2, $3)
+     RETURNING id, email, role, created_at`,
+    [input.email, input.passwordHash, input.role],
+  );
+  const row = rows[0];
+  if (!row) {
+    throw new Error("L'insertion de l'utilisateur n'a retourné aucune ligne");
+  }
+  return toUser(row);
+}
+
+/** Comme `createUser`, mais dans la transaction d'un appelant (compte créé avec son profil, son club...). */
+export async function insertUser(client: PoolClient, input: CreateUserInput): Promise<User> {
+  const { rows } = await client.query<PublicUserRow>(
     `INSERT INTO users (email, password_hash, role)
      VALUES ($1, $2, $3)
      RETURNING id, email, role, created_at`,

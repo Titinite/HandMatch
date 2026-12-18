@@ -11,13 +11,16 @@ vi.mock("../repositories/user.repository.js", () => ({
 }));
 
 describe("POST /api/v1/auth/register : rôles refusés", () => {
-  it.each(["club", "admin"])("refuse le rôle %s", async (role) => {
-    const response = await request(createApp())
-      .post("/api/v1/auth/register")
-      .send({ email: "test@exemple.fr", password: "un-mot-de-passe-solide", role });
+  it.each(["club", "admin", "joueur", "entraineur", "benevole"])(
+    "refuse le rôle %s",
+    async (role) => {
+      const response = await request(createApp())
+        .post("/api/v1/auth/register")
+        .send({ email: "test@exemple.fr", password: "un-mot-de-passe-solide", role });
 
-    expect(response.status).toBe(400);
-    expect(response.body.code).toBe("VALIDATION_ERROR");
-    expect(createUser).not.toHaveBeenCalled();
-  });
+      expect(response.status).toBe(400);
+      expect(response.body.code).toBe("VALIDATION_ERROR");
+      expect(createUser).not.toHaveBeenCalled();
+    },
+  );
 });

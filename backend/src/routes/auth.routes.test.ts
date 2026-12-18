@@ -49,7 +49,7 @@ beforeEach(() => {
 });
 
 function registerPayload(overrides: Record<string, unknown> = {}): Record<string, unknown> {
-  return { email: "joueur@exemple.fr", password: PASSWORD, role: "joueur", ...overrides };
+  return { email: "joueur@exemple.fr", password: PASSWORD, role: "parent", ...overrides };
 }
 
 describe("POST /api/v1/auth/register", () => {
@@ -59,7 +59,7 @@ describe("POST /api/v1/auth/register", () => {
       .send(registerPayload());
 
     expect(response.status).toBe(201);
-    expect(response.body.user).toMatchObject({ email: "joueur@exemple.fr", role: "joueur" });
+    expect(response.body.user).toMatchObject({ email: "joueur@exemple.fr", role: "parent" });
     expect(JSON.stringify(response.body)).not.toMatch(/password|hash/i);
 
     const cookie = (response.get("Set-Cookie") ?? []).join(";");
@@ -169,11 +169,11 @@ describe("GET /api/v1/auth/me et POST /api/v1/auth/logout", () => {
 
   it("renvoie l'utilisateur connecté, puis 401 après la déconnexion", async () => {
     const agent = request.agent(createApp());
-    await agent.post("/api/v1/auth/register").send(registerPayload({ role: "entraineur" }));
+    await agent.post("/api/v1/auth/register").send(registerPayload());
 
     const me = await agent.get("/api/v1/auth/me");
     expect(me.status).toBe(200);
-    expect(me.body.user).toMatchObject({ email: "joueur@exemple.fr", role: "entraineur" });
+    expect(me.body.user).toMatchObject({ email: "joueur@exemple.fr", role: "parent" });
 
     const logout = await agent.post("/api/v1/auth/logout");
     expect(logout.status).toBe(204);
