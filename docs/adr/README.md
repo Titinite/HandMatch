@@ -44,3 +44,4 @@ Un ADR n'est **jamais réécrit**. Pour changer de décision, on écrit un nouve
 | [0024](0024-age-et-statut-majeur-mineur.md)                  | Calcul de l'âge et du statut majeur/mineur                        | Acceptée |
 | [0025](0025-referentiel-des-communes.md)                     | Référentiel des communes                                          | Acceptée |
 | [0026](0026-distance-rayon-et-localisation-approximative.md) | Distance, rayon et localisation approximative                     | Acceptée |
+| [0027](0027-rattachement-aux-communes.md)                    | Rattachement des clubs et des profils aux communes                | Acceptée |

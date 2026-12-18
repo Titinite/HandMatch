@@ -12,6 +12,7 @@ export interface ClubAccess {
 export interface OwnClub extends ClubAccess {
   name: string;
   city: string;
+  communeId: string | null;
   ffhbNumber: string;
   contactEmail: string;
   /** Date de création du club (AAAA-MM-JJ). */
@@ -23,6 +24,7 @@ export interface OwnClub extends ClubAccess {
 export interface OwnClubPatch {
   name?: string | undefined;
   city?: string | undefined;
+  communeId?: string | undefined;
   ffhbNumber?: string | undefined;
   foundedOn?: string | null | undefined;
   contactEmail?: string | undefined;
@@ -34,6 +36,7 @@ interface OwnClubRow {
   id: string;
   name: string;
   city: string;
+  commune_id: string | null;
   ffhb_number: string;
   contact_email: string;
   founded_on: string | null;
@@ -45,6 +48,7 @@ interface OwnClubRow {
 const PATCH_COLUMNS = {
   name: "name",
   city: "city",
+  communeId: "commune_id",
   ffhbNumber: "ffhb_number",
   foundedOn: "founded_on",
   contactEmail: "contact_email",
@@ -62,7 +66,7 @@ export async function findClubAccessByUserId(userId: string): Promise<ClubAccess
 
 export async function findOwnClub(userId: string): Promise<OwnClub | null> {
   const { rows } = await pool.query<OwnClubRow>(
-    `SELECT id, name, city, ffhb_number, contact_email,
+    `SELECT id, name, city, commune_id, ffhb_number, contact_email,
             to_char(founded_on, 'YYYY-MM-DD') AS founded_on,
             verification_status, verification_note
      FROM clubs
@@ -82,6 +86,7 @@ export async function findOwnClub(userId: string): Promise<OwnClub | null> {
     id: row.id,
     name: row.name,
     city: row.city,
+    communeId: row.commune_id,
     ffhbNumber: row.ffhb_number,
     contactEmail: row.contact_email,
     foundedOn: row.founded_on,
@@ -101,6 +106,7 @@ export async function applyClubPatch(userId: string, patch: OwnClubPatch): Promi
     await client.query("BEGIN");
     const { rows } = await client.query<{
       id: string;
+      commune_id: string | null;
       ffhb_number: string;
       verification_status: VerificationStatus;
     }>(

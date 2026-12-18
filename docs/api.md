@@ -19,13 +19,14 @@ La session est portée par le cookie `handmatch_session` (`httpOnly`), posé à 
 
 ## Clubs
 
-| Méthode | Route             | Corps                                                | Réponse                                |
-| ------- | ----------------- | ---------------------------------------------------- | -------------------------------------- |
-| GET     | `/clubs/me`       | aucun                                                | 200 `{ club }`, réservé au rôle `club` |
-| POST    | `/clubs/register` | `{ name, city, ffhbNumber, teams, email, password }` | 201 `{ user, club }` + cookie          |
+| Méthode | Route             | Corps                                                     | Réponse                                |
+| ------- | ----------------- | --------------------------------------------------------- | -------------------------------------- |
+| GET     | `/clubs/me`       | aucun                                                     | 200 `{ club }`, réservé au rôle `club` |
+| POST    | `/clubs/register` | `{ name, communeId, ffhbNumber, teams, email, password }` | 201 `{ user, club }` + cookie          |
 
-- `GET /clubs/me` : `club` = `{ id, name, city, ffhbNumber, contactEmail, foundedOn, verificationStatus, verificationNote, teams }`. `verificationNote` n'est renseigné que pour `refuse` et `suspendu`.
-- `PATCH /clubs/me` (rôle `club`) : corps `{ name?, city?, ffhbNumber?, foundedOn?, contactEmail? }`, au moins un champ ; 200 `{ club }`. `foundedOn` : `AAAA-MM-JJ`, pas dans le futur, `null` pour l'effacer. **Changer `ffhbNumber` remet le club en `en_attente`** (hors des listes publiques) et une entrée est ajoutée au journal ([ADR-0021](adr/0021-modification-du-profil-du-club.md)). Un club suspendu reçoit 403 `CLUB_SUSPENDED`. L'email de contact n'est pas l'email de connexion.
+- `GET /clubs/me` : `club` = `{ id, name, city, communeId, ffhbNumber, contactEmail, foundedOn, verificationStatus, verificationNote, teams }`. `verificationNote` n'est renseigné que pour `refuse` et `suspendu`.
+- `PATCH /clubs/me` (rôle `club`) : corps `{ name?, communeId?, ffhbNumber?, foundedOn?, contactEmail? }`, au moins un champ ; 200 `{ club }`. `foundedOn` : `AAAA-MM-JJ`, pas dans le futur, `null` pour l'effacer. **Changer `ffhbNumber` remet le club en `en_attente`** (hors des listes publiques) et une entrée est ajoutée au journal ([ADR-0021](adr/0021-modification-du-profil-du-club.md)). Un club suspendu reçoit 403 `CLUB_SUSPENDED`. L'email de contact n'est pas l'email de connexion.
+- `communeId` : identifiant renvoyé par `GET /communes`. La ville (`city`) est déduite de la commune choisie, jamais saisie ; une `city` envoyée par le client est ignorée. Commune inconnue : 400 `VALIDATION_ERROR` sur le champ `communeId`. `communeId` vaut `null` pour un club créé avant le référentiel ([ADR-0027](adr/0027-rattachement-aux-communes.md)).
 - Les actions réservées aux clubs vérifiés répondent 403 `CLUB_NOT_VERIFIED` (`details.verificationStatus`) tant que le statut n'est pas `verifie`. Règles : [ADR-0018](adr/0018-regles-d-acces-selon-le-statut-du-club.md).
 
 - Crée dans une seule transaction le compte (rôle `club`, imposé par le serveur) et le club au statut `en_attente`. Si une étape échoue, rien n'est enregistré.

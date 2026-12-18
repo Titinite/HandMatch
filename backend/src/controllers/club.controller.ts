@@ -11,6 +11,7 @@ function toClubResponse(club: Club): Club {
     id: club.id,
     name: club.name,
     city: club.city,
+    communeId: club.communeId,
     verificationStatus: club.verificationStatus,
     teams: club.teams.map((team) => ({
       id: team.id,

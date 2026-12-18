@@ -4,6 +4,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../app.js";
 import type { Club } from "../repositories/club.repository.js";
 import { createClubWithOwner } from "../repositories/club.repository.js";
+import { findCommuneById } from "../repositories/commune.repository.js";
+
+vi.mock("../repositories/commune.repository.js", () => ({ findCommuneById: vi.fn() }));
 
 // Base simulée : l'unicité de l'email (insensible à la casse) et du numéro FFHB est reproduite.
 vi.mock("../repositories/club.repository.js", () => ({
@@ -11,6 +14,7 @@ vi.mock("../repositories/club.repository.js", () => ({
 }));
 
 const PASSWORD = "un-mot-de-passe-solide";
+const COMMUNE_ID = "5b0a3f1e-8f4a-4a53-9d0c-2f6f0e3a9c11";
 const emails = new Set<string>();
 const ffhbNumbers = new Set<string>();
 
@@ -21,6 +25,7 @@ function uniqueViolation(constraint: string): Error {
 beforeEach(() => {
   emails.clear();
   ffhbNumbers.clear();
+  vi.mocked(findCommuneById).mockReset().mockResolvedValue({ id: COMMUNE_ID, name: "Bordeaux" });
 
   vi.mocked(createClubWithOwner).mockReset();
   vi.mocked(createClubWithOwner).mockImplementation((input) => {
@@ -38,6 +43,7 @@ beforeEach(() => {
       id: crypto.randomUUID(),
       name: input.name,
       city: input.city,
+      communeId: input.communeId,
       verificationStatus: "en_attente",
       teams: input.teams.map((team) => ({ id: crypto.randomUUID(), ...team })),
     };
@@ -51,7 +57,7 @@ beforeEach(() => {
 function clubPayload(overrides: Record<string, unknown> = {}): Record<string, unknown> {
   return {
     name: "AS Handball Exemple",
-    city: "Bordeaux",
+    communeId: COMMUNE_ID,
     ffhbNumber: "1234567",
     teams: [
       { level: "regionale_1", gender: "masculin" },
@@ -178,7 +184,8 @@ describe("POST /api/v1/clubs/register", () => {
     ["un mot de passe trop court", { password: "court" }],
     ["un email invalide", { email: "pas-un-email" }],
     ["un nom vide", { name: "  " }],
-    ["une ville absente", { city: undefined }],
+    ["une commune absente", { communeId: undefined }],
+    ["une commune invalide", { communeId: "pas-un-uuid" }],
   ])("refuse %s", async (_label, overrides) => {
     const response = await request(createApp())
       .post("/api/v1/clubs/register")
