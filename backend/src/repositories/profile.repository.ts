@@ -4,7 +4,8 @@ import type { ProfileRole } from "../domain/roles.js";
 import type { User } from "./user.repository.js";
 import { insertUser } from "./user.repository.js";
 
-type ProfileStatus = "actif" | "en_attente_consentement" | "desactive" | "suppression_demandee";
+export type ProfileStatus =
+  "actif" | "en_attente_consentement" | "desactive" | "suppression_demandee";
 
 export interface Profile {
   id: string;

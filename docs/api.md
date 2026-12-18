@@ -47,6 +47,23 @@ La session est portée par le cookie `handmatch_session` (`httpOnly`), posé à 
 - `profile` = `{ id, slug, firstName, status }`. Le slug (« karim-4f2a9c ») ne contient jamais le nom de famille. Les champs `status`, `slug` et `id` envoyés par le client sont ignorés.
 - Limité comme les autres inscriptions (5 par heure et par IP).
 
+### Son propre profil
+
+Réservé aux rôles `joueur`, `entraineur` et `benevole` ([ADR-0031](adr/0031-modification-de-son-profil.md)).
+
+| Méthode | Route          | Corps                                                                                                                                 | Réponse           |
+| ------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| GET     | `/profiles/me` | -                                                                                                                                     | 200 `{ profile }` |
+| PATCH   | `/profiles/me` | un ou plusieurs de : `firstName`, `lastName`, `phone`, `communeId`, `mobilityKm`, `positions`, `soughtLevels`, `about`, `isAvailable` | 200 `{ profile }` |
+
+- Le profil est toujours celui de la session : aucun identifiant n'est accepté. `id`, `userId`, `slug`, `status`, `role`, `dateOfBirth` et `age` envoyés sont ignorés. Un corps sans champ modifiable est refusé (400).
+- `phone` : mobile français (06 ou 07, avec ou sans espaces, `+33` accepté), renvoyé au format `+33612345678` ; `""` ou `null` l'efface.
+- `communeId` : identifiant d'une commune du référentiel (voir `/communes`) ; `city` en est la lecture seule.
+- `mobilityKm` : entier de 0 à 200. `about` : 2000 caractères au plus, vide devient `null`.
+- `positions` (`gardien`, `ailier_gauche`, `ailier_droit`, `arriere_gauche`, `arriere_droit`, `demi_centre`, `pivot`) : joueurs uniquement, 400 sur `positions` pour les autres rôles. `soughtLevels` : niveaux de club (voir `GET /clubs/levels`). Les deux listes envoyées remplacent les existantes.
+- `profile` = `{ id, slug, firstName, lastName, age, role, status, phone, communeId, city, mobilityKm, positions, soughtLevels, about, isAvailable }`. L'âge est calculé ; la date de naissance n'est jamais renvoyée ni modifiable.
+- 404 `PROFILE_NOT_FOUND` si le compte n'a pas de profil.
+
 ## Communes
 
 | Méthode | Route          | Réponse            |
@@ -84,6 +101,7 @@ Réservée au rôle `admin` (401 sans session, 403 pour un autre rôle). Détail
 | 403    | `CLUB_SUSPENDED`       | Profil non modifiable : club suspendu            |
 | 403    | `CROSS_SITE_REQUEST`   | Requête modifiante provenant d'un autre site     |
 | 404    | `CLUB_NOT_FOUND`       | Aucun club associé au compte                     |
+| 404    | `PROFILE_NOT_FOUND`    | Aucun profil associé au compte                   |
 | 409    | `EMAIL_ALREADY_USED`   | Email déjà inscrit (insensible à la casse)       |
 | 409    | `FFHB_ALREADY_USED`    | Numéro FFHB déjà associé à un club (sans détail) |
 | 409    | `DECISION_NOT_ALLOWED` | Transition de statut impossible                  |
