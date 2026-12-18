@@ -8,7 +8,7 @@ export interface TeamDraft {
 
 export interface ClubRegistrationPayload {
   name: string;
-  city: string;
+  communeId: string;
   ffhbNumber: string;
   teams: { level: string; gender: string }[];
   email: string;
@@ -20,7 +20,7 @@ export type VerificationStatus = "en_attente" | "verifie" | "refuse" | "suspendu
 /** Modification partielle du profil du club : seuls les champs présents sont envoyés. */
 export interface ClubProfilePatch {
   name?: string;
-  city?: string;
+  communeId?: string;
   ffhbNumber?: string;
   /** `null` efface la date. */
   foundedOn?: string | null;
@@ -31,6 +31,8 @@ export interface OwnClub {
   id: string;
   name: string;
   city: string;
+  /** Commune du référentiel ; `null` pour un club créé avant son introduction. */
+  communeId: string | null;
   ffhbNumber: string;
   verificationStatus: VerificationStatus;
   contactEmail: string;

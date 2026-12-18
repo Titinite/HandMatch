@@ -4,6 +4,7 @@ import { createPinia, setActivePinia } from "pinia";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { api, ApiError } from "@/services/api";
+import { searchCommunes } from "@/services/communes";
 import { createTestRouter } from "@/test/router";
 
 import ClubRegisterPage from "./ClubRegisterPage.vue";
@@ -13,10 +14,15 @@ vi.mock("@/services/api", async (importOriginal) => ({
   api: { get: vi.fn(), post: vi.fn() },
 }));
 
+vi.mock("@/services/communes", () => ({ searchCommunes: vi.fn() }));
+
 const PASSWORD = "un-mot-de-passe-solide";
+const BORDEAUX = { id: "m1", name: "Bordeaux", postalCode: "33000", label: "Bordeaux (33000)" };
 
 beforeEach(() => {
   vi.mocked(api.post).mockReset();
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  vi.mocked(searchCommunes).mockReset().mockResolvedValue([BORDEAUX]);
 });
 
 async function mountPage() {
@@ -42,7 +48,10 @@ function button(wrapper: Wrapper, label: string) {
 async function fillIdentity(wrapper: Wrapper, ffhbNumber = "1234567"): Promise<void> {
   const texts = wrapper.findAll("input[type='text']");
   await texts[0]?.setValue("AS Handball Exemple");
-  await texts[1]?.setValue("Bordeaux");
+  await texts[1]?.setValue("Bord");
+  await vi.advanceTimersByTimeAsync(300);
+  await flushPromises();
+  await wrapper.get("[role='option']").trigger("mousedown");
   await texts[2]?.setValue(ffhbNumber);
   await wrapper.get("input[type='email']").setValue("club@exemple.fr");
   await wrapper.get("input[type='password']").setValue(PASSWORD);
@@ -108,7 +117,7 @@ describe("ClubRegisterPage", () => {
 
     expect(api.post).toHaveBeenCalledWith("/clubs/register", {
       name: "AS Handball Exemple",
-      city: "Bordeaux",
+      communeId: "m1",
       ffhbNumber: "1234567",
       teams: [
         { level: "regionale_1", gender: "masculin" },
@@ -118,6 +127,18 @@ describe("ClubRegisterPage", () => {
       password: PASSWORD,
     });
     expect(router.currentRoute.value.name).toBe("club-status");
+  });
+
+  it("exige de choisir la ville dans la liste de suggestions", async () => {
+    const { wrapper } = await mountPage();
+    await fillIdentity(wrapper);
+    await wrapper.findAll("input[type='text']")[1]?.setValue("Bordeaux");
+    await chooseTeam(wrapper, 0, "regionale_1", "masculin");
+
+    await submit(wrapper);
+
+    expect(api.post).not.toHaveBeenCalled();
+    expect(wrapper.text()).toContain("Choisissez votre ville dans la liste");
   });
 
   it("retire une équipe de la liste, mais jamais la dernière", async () => {

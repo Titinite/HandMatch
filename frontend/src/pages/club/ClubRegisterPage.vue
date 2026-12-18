@@ -10,13 +10,7 @@
         required
         :error="fieldErrors.name"
       />
-      <BaseInput
-        v-model="city"
-        label="Ville"
-        autocomplete="address-level2"
-        required
-        :error="fieldErrors.city"
-      />
+      <CommuneField v-model="commune" label="Ville" required :error="fieldErrors.communeId" />
       <BaseInput
         v-model="ffhbNumber"
         label="Numéro d'affiliation FFHB"
@@ -66,10 +60,12 @@ import AuthPageLayout from "@/components/auth/AuthPageLayout.vue";
 import BaseButton from "@/components/base/BaseButton.vue";
 import BaseInput from "@/components/base/BaseInput.vue";
 import ClubTeamsField from "@/components/club/ClubTeamsField.vue";
+import CommuneField from "@/components/commune/CommuneField.vue";
 import { useFormErrors } from "@/composables/useFormErrors";
 import { FFHB_NUMBER_PATTERN } from "@/domain/club";
 import { useAuthStore } from "@/stores/auth";
 import type { TeamDraft } from "@/types/club";
+import type { CommuneSuggestion } from "@/types/commune";
 
 const MIN_TEXT_LENGTH = 2;
 const MIN_PASSWORD_LENGTH = 12;
@@ -82,7 +78,7 @@ const { fieldErrors, formError, hasFieldErrors, reset, setFieldError, handleApiE
   useFormErrors();
 
 const name = ref("");
-const city = ref("");
+const commune = ref<CommuneSuggestion | null>(null);
 const ffhbNumber = ref("");
 const email = ref("");
 const password = ref("");
@@ -106,8 +102,8 @@ function validate(): void {
   if (name.value.trim().length < MIN_TEXT_LENGTH) {
     setFieldError("name", "Le nom du club est requis");
   }
-  if (city.value.trim().length < MIN_TEXT_LENGTH) {
-    setFieldError("city", "La ville est requise");
+  if (commune.value === null) {
+    setFieldError("communeId", "Choisissez votre ville dans la liste");
   }
   if (!FFHB_NUMBER_PATTERN.test(ffhbNumber.value.trim())) {
     setFieldError("ffhbNumber", "Le numéro FFHB doit contenir 7 chiffres");
@@ -128,7 +124,8 @@ function validate(): void {
 async function submit(): Promise<void> {
   reset();
   validate();
-  if (hasFieldErrors.value) {
+  const selected = commune.value;
+  if (hasFieldErrors.value || selected === null) {
     return;
   }
 
@@ -136,7 +133,7 @@ async function submit(): Promise<void> {
   try {
     await auth.registerClub({
       name: name.value.trim(),
-      city: city.value.trim(),
+      communeId: selected.id,
       ffhbNumber: ffhbNumber.value.trim(),
       teams: teams.value.map(({ level, gender }) => ({ level, gender })),
       email: email.value.trim(),
