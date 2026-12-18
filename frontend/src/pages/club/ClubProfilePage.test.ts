@@ -3,6 +3,7 @@ import { createPinia, setActivePinia } from "pinia";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { api, ApiError } from "@/services/api";
+import { searchCommunes } from "@/services/communes";
 import { createTestRouter } from "@/test/router";
 import type { OwnClub } from "@/types/club";
 
@@ -13,11 +14,16 @@ vi.mock("@/services/api", async (importOriginal) => ({
   api: { get: vi.fn(), patch: vi.fn() },
 }));
 
+vi.mock("@/services/communes", () => ({ searchCommunes: vi.fn() }));
+
+const MERIGNAC = { id: "m2", name: "Mérignac", postalCode: "33700", label: "Mérignac (33700)" };
+
 function ownClub(overrides: Partial<OwnClub> = {}): OwnClub {
   return {
     id: "c1",
     name: "AS Exemple",
     city: "Bordeaux",
+    communeId: "m1",
     ffhbNumber: "1234567",
     contactEmail: "club@exemple.fr",
     foundedOn: "1998-05-01",
@@ -31,6 +37,8 @@ function ownClub(overrides: Partial<OwnClub> = {}): OwnClub {
 beforeEach(() => {
   vi.mocked(api.get).mockReset();
   vi.mocked(api.patch).mockReset();
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  vi.mocked(searchCommunes).mockReset().mockResolvedValue([MERIGNAC]);
 });
 
 async function mountPage(club: OwnClub = ownClub()) {
@@ -59,6 +67,13 @@ async function setText(wrapper: Wrapper, index: number, value: string): Promise<
   await wrapper.findAll("input[type='text']")[index]?.setValue(value);
 }
 
+async function chooseCommune(wrapper: Wrapper, query: string): Promise<void> {
+  await wrapper.get("input[role='combobox']").setValue(query);
+  await vi.advanceTimersByTimeAsync(300);
+  await flushPromises();
+  await wrapper.get("[role='option']").trigger("mousedown");
+}
+
 async function submit(wrapper: Wrapper): Promise<void> {
   await wrapper.get("form").trigger("submit");
   await flushPromises();
@@ -81,15 +96,26 @@ describe("ClubProfilePage", () => {
   });
 
   it("n'envoie que les champs modifiés", async () => {
-    vi.mocked(api.patch).mockResolvedValue({ club: ownClub({ city: "Mérignac" }) });
+    vi.mocked(api.patch).mockResolvedValue({
+      club: ownClub({ city: "Mérignac", communeId: "m2" }),
+    });
     const wrapper = await mountPage();
 
-    await setText(wrapper, 1, "Mérignac");
+    await chooseCommune(wrapper, "Mérig");
     await submit(wrapper);
 
-    expect(api.patch).toHaveBeenCalledWith("/clubs/me", { city: "Mérignac" });
+    expect(api.patch).toHaveBeenCalledWith("/clubs/me", { communeId: "m2" });
     expect(wrapper.text()).toContain("Profil enregistré.");
     expect(wrapper.text()).not.toContain("nouvelle vérification");
+  });
+
+  it("demande à un club sans commune d'en choisir une avant d'enregistrer", async () => {
+    const wrapper = await mountPage(ownClub({ communeId: null }));
+
+    await submit(wrapper);
+
+    expect(api.patch).not.toHaveBeenCalled();
+    expect(wrapper.text()).toContain("Choisissez votre ville dans la liste");
   });
 
   it("n'appelle pas l'API quand rien n'a changé", async () => {

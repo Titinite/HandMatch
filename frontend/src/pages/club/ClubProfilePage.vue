@@ -17,13 +17,7 @@
         required
         :error="fieldErrors.name"
       />
-      <BaseInput
-        v-model="city"
-        label="Ville"
-        autocomplete="address-level2"
-        required
-        :error="fieldErrors.city"
-      />
+      <CommuneField v-model="commune" label="Ville" required :error="fieldErrors.communeId" />
       <BaseInput
         v-model="ffhbNumber"
         label="Numéro d'affiliation FFHB"
@@ -82,10 +76,12 @@ import { RouterLink } from "vue-router";
 
 import BaseButton from "@/components/base/BaseButton.vue";
 import BaseInput from "@/components/base/BaseInput.vue";
+import CommuneField from "@/components/commune/CommuneField.vue";
 import { useFormErrors } from "@/composables/useFormErrors";
 import { FFHB_NUMBER_PATTERN } from "@/domain/club";
 import { useClubStore } from "@/stores/club";
 import type { ClubProfilePatch, OwnClub } from "@/types/club";
+import type { CommuneSuggestion } from "@/types/commune";
 
 const MIN_TEXT_LENGTH = 2;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -95,7 +91,7 @@ const { fieldErrors, formError, hasFieldErrors, reset, setFieldError, handleApiE
   useFormErrors();
 
 const name = ref("");
-const city = ref("");
+const commune = ref<CommuneSuggestion | null>(null);
 const ffhbNumber = ref("");
 const foundedOn = ref("");
 const contactEmail = ref("");
@@ -111,7 +107,10 @@ const ffhbChanged = computed(
 
 function fillFrom(current: OwnClub): void {
   name.value = current.name;
-  city.value = current.city;
+  commune.value =
+    current.communeId === null
+      ? null
+      : { id: current.communeId, name: current.city, postalCode: null, label: current.city };
   ffhbNumber.value = current.ffhbNumber;
   foundedOn.value = current.foundedOn ?? "";
   contactEmail.value = current.contactEmail;
@@ -123,8 +122,8 @@ function buildPatch(current: OwnClub): ClubProfilePatch {
   if (name.value.trim() !== current.name) {
     patch.name = name.value.trim();
   }
-  if (city.value.trim() !== current.city) {
-    patch.city = city.value.trim();
+  if (commune.value !== null && commune.value.id !== current.communeId) {
+    patch.communeId = commune.value.id;
   }
   if (ffhbNumber.value.trim() !== current.ffhbNumber) {
     patch.ffhbNumber = ffhbNumber.value.trim();
@@ -144,8 +143,8 @@ function validate(): void {
   if (name.value.trim().length < MIN_TEXT_LENGTH) {
     setFieldError("name", "Le nom du club est requis");
   }
-  if (city.value.trim().length < MIN_TEXT_LENGTH) {
-    setFieldError("city", "La ville est requise");
+  if (commune.value === null) {
+    setFieldError("communeId", "Choisissez votre ville dans la liste");
   }
   if (!FFHB_NUMBER_PATTERN.test(ffhbNumber.value.trim())) {
     setFieldError("ffhbNumber", "Le numéro FFHB doit contenir 7 chiffres");

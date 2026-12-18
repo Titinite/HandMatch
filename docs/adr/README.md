@@ -45,3 +45,4 @@ Un ADR n'est **jamais réécrit**. Pour changer de décision, on écrit un nouve
 | [0025](0025-referentiel-des-communes.md)                     | Référentiel des communes                                          | Acceptée |
 | [0026](0026-distance-rayon-et-localisation-approximative.md) | Distance, rayon et localisation approximative                     | Acceptée |
 | [0027](0027-rattachement-aux-communes.md)                    | Rattachement des clubs et des profils aux communes                | Acceptée |
+| [0028](0028-champ-de-selection-de-commune.md)                | Champ de sélection de commune                                     | Acceptée |
