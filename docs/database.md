@@ -155,3 +155,9 @@ Codes postaux d'une commune (plusieurs possibles), clé primaire `(commune_id, p
 - **Aucune suppression** : une commune disparue de la source (fusion) reste en base, car un profil ou un club peut la référencer.
 - **Garde-fou** : moins de 30 000 communes valides, l'import est annulé.
 - **Source** : [API Géo](https://geo.api.gouv.fr/decoupage-administratif) (Direction interministérielle du numérique), données ouvertes issues de l'INSEE (découpage administratif) et d'OpenStreetMap (centres). Mention à conserver : « © les contributeurs d'OpenStreetMap, licence ODbL ». Les données ne sont pas versionnées dans le dépôt.
+
+### Distance et rayon
+
+- Fonction SQL `haversine_km(lat1, lon1, lat2, lon2)` : distance en km, `IMMUTABLE`, utilisable dans les jointures de recherche. Son équivalent TypeScript (`haversineKm`, `backend/src/domain/geo.ts`) est vérifié contre elle par `backend/src/db/geo.test.ts`.
+- Recherche dans un rayon : `findCommunesWithinRadius` (`commune.repository.ts`). Une boîte englobante exploite l'index `communes_latitude_longitude_idx`, puis le calcul exact élimine les coins. Distances arrondies au km.
+- Localisation approximative : `approximateLocation` ramène un point au centre d'une maille de N km (10 par défaut), pour les profils mineurs ([ADR-0026](adr/0026-distance-rayon-et-localisation-approximative.md)).

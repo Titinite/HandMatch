@@ -34,6 +34,16 @@ La session est portée par le cookie `handmatch_session` (`httpOnly`), posé à 
 - `email` sert à la fois de compte et de contact du club.
 - `club` : `{ id, name, city, verificationStatus, teams: [{ id, name, level, gender }] }`.
 
+## Communes
+
+| Méthode | Route          | Réponse            |
+| ------- | -------------- | ------------------ |
+| GET     | `/communes?q=` | 200 `{ communes }` |
+
+- Public : les formulaires d'inscription l'utilisent avant toute connexion. `q` : 2 à 60 caractères.
+- Une saisie numérique cherche par début de code postal (`76000`, `760`), sinon par début de nom, sans tenir compte de la casse ni des accents (`roue` trouve Rouen).
+- 10 résultats maximum, les communes les plus peuplées d'abord. `communes[]` : `{ id, name, postalCode, label }`, `label` valant « Bordeaux (33000) ». Les coordonnées ne sont jamais renvoyées ([ADR-0026](adr/0026-distance-rayon-et-localisation-approximative.md)).
+
 ## Administration des clubs
 
 Réservée au rôle `admin` (401 sans session, 403 pour un autre rôle). Détail : [`administration.md`](administration.md).
