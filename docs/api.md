@@ -13,7 +13,7 @@ La session est portée par le cookie `handmatch_session` (`httpOnly`), posé à 
 | POST    | `/auth/logout`   | aucun                       | 204, cookie supprimé                |
 | GET     | `/auth/me`       | aucun                       | 200 `{ user }`, ou 401 sans session |
 
-- `role` : `joueur`, `entraineur`, `benevole` ou `parent`. `club` passe par `/clubs/register` (un compte club doit avoir un club) et `admin` n'est jamais accepté.
+- `role` : `parent` uniquement. `joueur`, `entraineur` et `benevole` passent par `/profiles/register` (âge, CGU et profil créés ensemble), `club` par `/clubs/register`, et `admin` n'est jamais accepté.
 - `password` : 12 caractères minimum, 128 maximum.
 - `user` : `{ id, email, role }`.
 
@@ -34,6 +34,18 @@ La session est portée par le cookie `handmatch_session` (`httpOnly`), posé à 
 - `teams` : au moins une équipe `{ level, gender }`, sans doublon. `level` : `nationale_1`, `nationale_2`, `nationale_3`, `prenationale`, `regionale_1`, `regionale_2`, `departementale`, `u18`, `u15`, `u13`, `u11` ou `loisir`. `gender` : `masculin`, `feminin` ou `mixte`. Le nom est déduit (« Régionale 1 féminine » ; une équipe mixte porte le nom du niveau seul).
 - `email` sert à la fois de compte et de contact du club.
 - `club` : `{ id, name, city, verificationStatus, teams: [{ id, name, level, gender }] }`.
+
+## Profils
+
+| Méthode | Route                | Corps                                                                                       | Réponse                          |
+| ------- | -------------------- | ------------------------------------------------------------------------------------------- | -------------------------------- |
+| POST    | `/profiles/register` | `{ firstName, lastName, dateOfBirth, role, email, password, acceptedCgu, acceptedPrivacy }` | 201 `{ user, profile }` + cookie |
+
+- `role` : `joueur`, `entraineur` ou `benevole`. `dateOfBirth` : `AAAA-MM-JJ`, dans le passé, 100 ans au plus. `acceptedCgu` et `acceptedPrivacy` doivent valoir exactement `true`.
+- Le compte, le profil (statut `actif`) et les deux acceptations légales sont créés dans une seule transaction ([ADR-0029](adr/0029-inscription-des-profils-majeurs.md)). La version acceptée est celle du serveur, jamais celle du client.
+- Un mineur (moins de 18 ans) est refusé : 400 `VALIDATION_ERROR` sur le champ `dateOfBirth`, aucun compte créé. Email déjà utilisé : 409 `EMAIL_ALREADY_USED`.
+- `profile` = `{ id, slug, firstName, status }`. Le slug (« karim-4f2a9c ») ne contient jamais le nom de famille. Les champs `status`, `slug` et `id` envoyés par le client sont ignorés.
+- Limité comme les autres inscriptions (5 par heure et par IP).
 
 ## Communes
 

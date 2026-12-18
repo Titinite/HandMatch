@@ -37,6 +37,7 @@ export function createApp(options: AppOptions = {}): express.Express {
   app.use("/api/v1/auth/login", limits.login);
   app.use("/api/v1/auth/register", limits.register);
   app.use("/api/v1/clubs/register", limits.register);
+  app.use("/api/v1/profiles/register", limits.register);
   app.use("/api/v1", apiRouter);
 
   app.use(notFoundHandler);
