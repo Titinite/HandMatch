@@ -23,6 +23,7 @@
     "migrate:create": "npm run migrate -- create",
     "seed": "tsx src/db/seeds/base.ts",
     "seed:clubs": "tsx src/db/seeds/clubs/run.ts",
+    "import:communes": "tsx src/db/communes/import.ts",
     "admin:create": "tsx src/db/create-admin.ts",
     "knip": "knip"
   },
