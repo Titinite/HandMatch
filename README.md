@@ -88,6 +88,16 @@ Crée dix clubs fictifs autour de Bordeaux, avec leurs équipes et leur journal 
 - Les numéros FFHB `9990001` à `9990010` sont factices : le préfixe `999` est réservé aux données de test.
 - La liste complète est dans [`backend/src/db/seeds/clubs/data.ts`](backend/src/db/seeds/clubs/data.ts).
 
+## Référentiel des communes
+
+Les communes françaises (nom, codes postaux, coordonnées) sont importées en base depuis l'API Géo. À faire une fois par environnement, après les migrations, puis pour rafraîchir les données :
+
+```bash
+docker compose exec backend npm run import:communes
+```
+
+L'import est rejouable. Source et détails : [docs/database.md](docs/database.md#référentiel-des-communes).
+
 ### Arrêter et nettoyer
 
 - `Ctrl+C` arrête la stack ; `docker compose down` supprime les conteneurs et conserve les données.

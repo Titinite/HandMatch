@@ -129,3 +129,29 @@ Index : `status`, `commune_id`.
 ```bash
 docker compose exec backend sh -c 'TEST_DATABASE_URL=$DATABASE_URL npx vitest run src/db/schema.test.ts'
 ```
+
+## Référentiel des communes
+
+Communes françaises avec coordonnées, pour la localisation, la mobilité et la recherche par distance ([ADR-0025](adr/0025-referentiel-des-communes.md)). Aucun service externe n'est appelé en fonctionnement normal : tout est importé en base.
+
+### `communes`
+
+| Colonne                 | Type               | Notes                                                                                         |
+| ----------------------- | ------------------ | --------------------------------------------------------------------------------------------- |
+| `insee_code`            | `text`             | Unique. 5 chiffres, ou `2A` / `2B` pour la Corse. Clé de l'import                             |
+| `name`                  | `text`             | Nom d'affichage                                                                               |
+| `search_name`           | `text`             | Nom normalisé (minuscules, sans accents ni ponctuation), indexé pour la recherche par préfixe |
+| `latitude`, `longitude` | `double precision` | Centre de la commune. Jamais renvoyés par l'API publique : seulement des distances arrondies  |
+| `population`            | `integer`          | Sert à classer les résultats de recherche                                                     |
+
+### `commune_postal_codes`
+
+Codes postaux d'une commune (plusieurs possibles), clé primaire `(commune_id, postal_code)`. Index sur `postal_code` pour la recherche par début de code.
+
+### Import et source
+
+- Commande : `npm run import:communes` (depuis le conteneur : `docker compose exec backend npm run import:communes`). Elle télécharge l'API Géo, valide chaque commune (zod), puis met à jour la base dans une transaction.
+- **Rejouable** : mise à jour par code INSEE, seules les lignes modifiées sont écrites ; une seconde exécution consécutive ne change rien.
+- **Aucune suppression** : une commune disparue de la source (fusion) reste en base, car un profil ou un club peut la référencer.
+- **Garde-fou** : moins de 30 000 communes valides, l'import est annulé.
+- **Source** : [API Géo](https://geo.api.gouv.fr/decoupage-administratif) (Direction interministérielle du numérique), données ouvertes issues de l'INSEE (découpage administratif) et d'OpenStreetMap (centres). Mention à conserver : « © les contributeurs d'OpenStreetMap, licence ODbL ». Les données ne sont pas versionnées dans le dépôt.
