@@ -23,7 +23,9 @@
 
     <template #alternative>
       Pas encore de compte ?
-      <RouterLink :to="{ name: 'register', query: route.query }">Créer un compte</RouterLink>
+      <RouterLink :to="{ name: 'profile-register', query: route.query }"
+        >Créer un compte</RouterLink
+      >
     </template>
   </AuthPageLayout>
 </template>

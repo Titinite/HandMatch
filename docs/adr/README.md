@@ -47,3 +47,4 @@ Un ADR n'est **jamais réécrit**. Pour changer de décision, on écrit un nouve
 | [0027](0027-rattachement-aux-communes.md)                    | Rattachement des clubs et des profils aux communes                | Acceptée |
 | [0028](0028-champ-de-selection-de-commune.md)                | Champ de sélection de commune                                     | Acceptée |
 | [0029](0029-inscription-des-profils-majeurs.md)              | Inscription des profils majeurs                                   | Acceptée |
+| [0030](0030-parcours-d-inscription-en-deux-etapes.md)        | Parcours d'inscription en deux étapes                             | Acceptée |

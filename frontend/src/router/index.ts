@@ -41,7 +41,19 @@ export const router = createRouter({
       path: "/inscription",
       name: "register",
       component: () => import("@/pages/auth/RegisterPage.vue"),
-      meta: { title: "Inscription", guestOnly: true },
+      meta: { title: "Inscription d'un parent ou tuteur", guestOnly: true },
+    },
+    {
+      path: "/inscription-joueur",
+      name: "profile-register",
+      component: () => import("@/pages/profile/ProfileRegisterPage.vue"),
+      meta: { title: "Créer mon profil", guestOnly: true },
+    },
+    {
+      path: "/inscription-joueur/conditions",
+      name: "profile-terms",
+      component: () => import("@/pages/profile/ProfileTermsPage.vue"),
+      meta: { title: "Conditions d'utilisation", guestOnly: true },
     },
     {
       path: "/inscription-club",

@@ -32,14 +32,19 @@ async function fillAndSubmit(
   wrapper: Awaited<ReturnType<typeof mountPage>>["wrapper"],
   password: string,
 ): Promise<void> {
-  await wrapper.get("input[type='email']").setValue("club@exemple.fr");
+  await wrapper.get("input[type='email']").setValue("parent@exemple.fr");
   await wrapper.get("input[type='password']").setValue(password);
-  await wrapper.get("select").setValue("joueur");
   await wrapper.get("form").trigger("submit");
   await flushPromises();
 }
 
-describe("RegisterPage", () => {
+describe("RegisterPage (parent ou tuteur)", () => {
+  it("ne propose pas de choix de rôle", async () => {
+    const { wrapper } = await mountPage();
+
+    expect(wrapper.find("select").exists()).toBe(false);
+  });
+
   it("refuse un mot de passe trop court sans appeler l'API", async () => {
     const { wrapper } = await mountPage();
 
@@ -49,18 +54,18 @@ describe("RegisterPage", () => {
     expect(wrapper.text()).toContain("au moins 12 caractères");
   });
 
-  it("crée le compte puis redirige vers l'accueil", async () => {
+  it("crée un compte parent puis redirige vers l'accueil", async () => {
     vi.mocked(api.post).mockResolvedValue({
-      user: { id: "u1", email: "club@exemple.fr", role: "club" },
+      user: { id: "u1", email: "parent@exemple.fr", role: "parent" },
     });
     const { wrapper, router } = await mountPage();
 
     await fillAndSubmit(wrapper, PASSWORD);
 
     expect(api.post).toHaveBeenCalledWith("/auth/register", {
-      email: "club@exemple.fr",
+      email: "parent@exemple.fr",
       password: PASSWORD,
-      role: "joueur",
+      role: "parent",
     });
     expect(router.currentRoute.value.path).toBe("/");
   });

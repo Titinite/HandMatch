@@ -47,7 +47,7 @@
       <RouterLink :to="{ name: 'login', query: route.query }">Se connecter</RouterLink>
       <br />
       Vous êtes joueur, entraîneur ou bénévole ?
-      <RouterLink :to="{ name: 'register' }">Créer un compte personnel</RouterLink>
+      <RouterLink :to="{ name: 'profile-register' }">Créer un compte personnel</RouterLink>
     </template>
   </AuthPageLayout>
 </template>

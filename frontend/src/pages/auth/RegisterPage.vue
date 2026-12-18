@@ -1,5 +1,5 @@
 <template>
-  <AuthPageLayout title="Créer un compte">
+  <AuthPageLayout title="Créer un compte parent ou tuteur">
     <form class="form" novalidate @submit.prevent="submit">
       <BaseInput
         v-model="email"
@@ -18,14 +18,6 @@
         required
         :error="fieldErrors.password"
       />
-      <BaseSelect
-        v-model="role"
-        label="Type de compte"
-        placeholder="Choisir un type de compte"
-        :options="REGISTRATION_ROLE_OPTIONS"
-        required
-        :error="fieldErrors.role"
-      />
       <p v-if="formError" class="form__error" role="alert">{{ formError }}</p>
       <BaseButton type="submit" :disabled="isSubmitting">Créer mon compte</BaseButton>
     </form>
@@ -33,6 +25,11 @@
     <template #alternative>
       Déjà inscrit ?
       <RouterLink :to="{ name: 'login', query: route.query }">Se connecter</RouterLink>
+      <br />
+      Joueur, entraîneur ou bénévole ?
+      <RouterLink :to="{ name: 'profile-register', query: route.query }"
+        >Créer mon profil</RouterLink
+      >
       <br />
       Vous représentez un club ?
       <RouterLink :to="{ name: 'club-register' }">Inscrire mon club</RouterLink>
@@ -47,10 +44,7 @@ import { RouterLink, useRoute, useRouter } from "vue-router";
 import AuthPageLayout from "@/components/auth/AuthPageLayout.vue";
 import BaseButton from "@/components/base/BaseButton.vue";
 import BaseInput from "@/components/base/BaseInput.vue";
-import BaseSelect from "@/components/base/BaseSelect.vue";
 import { useFormErrors } from "@/composables/useFormErrors";
-import type { SelfRegistrableRole } from "@/domain/roles";
-import { REGISTRATION_ROLE_OPTIONS, SELF_REGISTRABLE_ROLES } from "@/domain/roles";
 import { safeRedirect } from "@/router/guards";
 import { useAuthStore } from "@/stores/auth";
 
@@ -65,12 +59,7 @@ const { fieldErrors, formError, hasFieldErrors, reset, setFieldError, handleApiE
 
 const email = ref("");
 const password = ref("");
-const role = ref("");
 const isSubmitting = ref(false);
-
-function isRegistrableRole(value: string): value is SelfRegistrableRole {
-  return (SELF_REGISTRABLE_ROLES as readonly string[]).includes(value);
-}
 
 // Validation de confort : le serveur reste la source de vérité.
 function validate(): void {
@@ -80,21 +69,18 @@ function validate(): void {
   if (password.value.length < MIN_PASSWORD_LENGTH) {
     setFieldError("password", "Le mot de passe doit contenir au moins 12 caractères");
   }
-  if (!isRegistrableRole(role.value)) {
-    setFieldError("role", "Choisis un type de compte");
-  }
 }
 
 async function submit(): Promise<void> {
   reset();
   validate();
-  if (hasFieldErrors.value || !isRegistrableRole(role.value)) {
+  if (hasFieldErrors.value) {
     return;
   }
 
   isSubmitting.value = true;
   try {
-    await auth.register({ email: email.value.trim(), password: password.value, role: role.value });
+    await auth.register({ email: email.value.trim(), password: password.value, role: "parent" });
     await router.push(safeRedirect(route.query.redirect));
   } catch (error) {
     handleApiError(error);
