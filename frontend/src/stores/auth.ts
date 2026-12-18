@@ -5,6 +5,7 @@ import type { RegistrableRole } from "@/domain/roles";
 import { api, ApiError } from "@/services/api";
 import type { AuthUser } from "@/types/auth";
 import type { ClubRegistrationPayload } from "@/types/club";
+import type { ProfileRegistrationPayload } from "@/types/profile";
 
 interface UserResponse {
   user: AuthUser;
@@ -59,6 +60,13 @@ export const useAuthStore = defineStore("auth", () => {
     isLoaded.value = true;
   }
 
+  /** Crée le compte, le profil actif et les acceptations légales en une seule requête. */
+  async function registerProfile(payload: ProfileRegistrationPayload): Promise<void> {
+    const response = await api.post<UserResponse>("/profiles/register", payload);
+    user.value = response.user;
+    isLoaded.value = true;
+  }
+
   /** Crée le compte et le club en une seule requête ; le club reste en attente de vérification. */
   async function registerClub(payload: ClubRegistrationPayload): Promise<void> {
     const response = await api.post<UserResponse>("/clubs/register", payload);
@@ -77,5 +85,15 @@ export const useAuthStore = defineStore("auth", () => {
     user.value = null;
   }
 
-  return { user, isLoaded, isAuthenticated, ensureLoaded, register, registerClub, login, logout };
+  return {
+    user,
+    isLoaded,
+    isAuthenticated,
+    ensureLoaded,
+    register,
+    registerProfile,
+    registerClub,
+    login,
+    logout,
+  };
 });

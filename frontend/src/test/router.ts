@@ -10,6 +10,8 @@ export function createTestRouter() {
       { path: "/", name: "home", component: page },
       { path: "/connexion", name: "login", component: page },
       { path: "/inscription", name: "register", component: page },
+      { path: "/inscription-joueur", name: "profile-register", component: page },
+      { path: "/inscription-joueur/conditions", name: "profile-terms", component: page },
       { path: "/inscription-club", name: "club-register", component: page },
       { path: "/club/statut", name: "club-status", component: page },
       { path: "/club/profil", name: "club-profile", component: page },
