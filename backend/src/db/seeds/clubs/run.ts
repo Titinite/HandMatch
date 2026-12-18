@@ -2,6 +2,7 @@ import { hash } from "@node-rs/argon2";
 import type pg from "pg";
 
 import { buildTeamName } from "../../../domain/club-levels.js";
+import { normalizeSearchText } from "../../../domain/communes.js";
 import type { SeedClub } from "./data.js";
 import { SEED_CLUBS } from "./data.js";
 import {
@@ -11,6 +12,21 @@ import {
   ensureUser,
   SEED_PASSWORD,
 } from "../shared.js";
+
+/** Commune du référentiel portant ce nom (la plus peuplée en cas d'homonymes). */
+async function findCommune(client: pg.Client, city: string): Promise<{ id: string; name: string }> {
+  const { rows } = await client.query<{ id: string; name: string }>(
+    "SELECT id, name FROM communes WHERE search_name = $1 ORDER BY population DESC LIMIT 1",
+    [normalizeSearchText(city)],
+  );
+  const commune = rows[0];
+  if (!commune) {
+    throw new Error(
+      `Commune introuvable : ${city}. Importe d'abord le référentiel : npm run import:communes.`,
+    );
+  }
+  return commune;
+}
 
 const HOUR_MS = 3_600_000;
 /** Délai entre la demande et la décision, pour les clubs déjà traités. */
@@ -30,6 +46,8 @@ async function seedClub(
   const reviewedAt = new Date(requestedAt.getTime() + REVIEW_DELAY_HOURS * HOUR_MS);
   const isReviewed = club.status !== "en_attente";
 
+  const commune = await findCommune(client, club.city);
+
   await client.query("BEGIN");
   try {
     const ownerId = await ensureUser(client, club.email, passwordHash, "club");
@@ -37,16 +55,16 @@ async function seedClub(
       `INSERT INTO clubs (
          user_id, name, ffhb_number, city, founded_on, contact_email,
          verification_status, verification_reviewed_by, verification_reviewed_at,
-         verification_note, verification_requested_at, created_at
+         verification_note, verification_requested_at, created_at, commune_id
        )
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $11)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $11, $12)
        ON CONFLICT DO NOTHING
        RETURNING id`,
       [
         ownerId,
         club.name,
         club.ffhbNumber,
-        club.city,
+        commune.name,
         club.foundedOn,
         club.email,
         club.status,
@@ -54,6 +72,7 @@ async function seedClub(
         isReviewed ? reviewedAt : null,
         club.note ?? null,
         requestedAt,
+        commune.id,
       ],
     );
     const clubId = rows[0]?.id;

@@ -16,6 +16,7 @@ const club: OwnClub = {
   id: "c1",
   name: "AS Handball Exemple",
   city: "Bordeaux",
+  communeId: "m1",
   ffhbNumber: "1234567",
   contactEmail: "club@exemple.fr",
   foundedOn: "1998-05-01",

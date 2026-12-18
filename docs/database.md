@@ -161,3 +161,9 @@ Codes postaux d'une commune (plusieurs possibles), clé primaire `(commune_id, p
 - Fonction SQL `haversine_km(lat1, lon1, lat2, lon2)` : distance en km, `IMMUTABLE`, utilisable dans les jointures de recherche. Son équivalent TypeScript (`haversineKm`, `backend/src/domain/geo.ts`) est vérifié contre elle par `backend/src/db/geo.test.ts`.
 - Recherche dans un rayon : `findCommunesWithinRadius` (`commune.repository.ts`). Une boîte englobante exploite l'index `communes_latitude_longitude_idx`, puis le calcul exact élimine les coins. Distances arrondies au km.
 - Localisation approximative : `approximateLocation` ramène un point au centre d'une maille de N km (10 par défaut), pour les profils mineurs ([ADR-0026](adr/0026-distance-rayon-et-localisation-approximative.md)).
+
+### Rattachement aux communes
+
+- `clubs.commune_id` (nullable, `clubs_commune_id_fkey`) : la commune du club. `clubs.city` reste en base, copie du nom de la commune faite par le serveur, pour les listes et l'administration.
+- `profiles.commune_id` : clé étrangère `profiles_commune_id_fkey` vers `communes`.
+- Une commune référencée ne peut pas être supprimée (aucune suppression à l'import de toute façon).

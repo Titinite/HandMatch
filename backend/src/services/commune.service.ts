@@ -1,8 +1,11 @@
 import { normalizeSearchText } from "../domain/communes.js";
+import type { CommuneRef } from "../repositories/commune.repository.js";
 import {
+  findCommuneById,
   searchCommunesByName,
   searchCommunesByPostalCode,
 } from "../repositories/commune.repository.js";
+import { AppError } from "../utils/app-error.js";
 
 const MAX_SUGGESTIONS = 10;
 
@@ -30,4 +33,15 @@ export async function suggestCommunes(query: string): Promise<CommuneSuggestion[
     ...match,
     label: match.postalCode ? `${match.name} (${match.postalCode})` : match.name,
   }));
+}
+
+/** Commune du référentiel, ou une erreur de validation sur le champ `communeId`. */
+export async function requireCommune(communeId: string): Promise<CommuneRef> {
+  const commune = await findCommuneById(communeId);
+  if (!commune) {
+    throw new AppError(400, "VALIDATION_ERROR", "Les données envoyées sont invalides", [
+      { field: "communeId", message: "Commune inconnue" },
+    ]);
+  }
+  return commune;
 }

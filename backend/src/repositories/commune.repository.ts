@@ -97,3 +97,15 @@ export async function findCommunesWithinRadius(
     distanceKm: roundDistanceKm(row.distance_km),
   }));
 }
+
+export interface CommuneRef {
+  id: string;
+  name: string;
+}
+
+export async function findCommuneById(id: string): Promise<CommuneRef | null> {
+  const { rows } = await pool.query<CommuneRef>("SELECT id, name FROM communes WHERE id = $1", [
+    id,
+  ]);
+  return rows[0] ?? null;
+}

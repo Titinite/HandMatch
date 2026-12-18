@@ -12,11 +12,8 @@ const clubNameSchema = z
   .min(2, "Le nom du club est trop court")
   .max(100, "Le nom du club est trop long");
 
-const clubCitySchema = z
-  .string({ error: "Ville requise" })
-  .trim()
-  .min(2, "La ville est trop courte")
-  .max(100, "La ville est trop longue");
+/** Identifiant d'une commune du référentiel (voir GET /communes) : la ville n'est jamais saisie. */
+const communeIdSchema = z.uuid({ error: "Commune requise" });
 
 const ffhbNumberSchema = z
   .string({ error: "Numéro FFHB requis" })
@@ -30,7 +27,7 @@ const teamSchema = z.object({
 
 export const registerClubSchema = z.object({
   name: clubNameSchema,
-  city: clubCitySchema,
+  communeId: communeIdSchema,
   ffhbNumber: ffhbNumberSchema,
   teams: z
     .array(teamSchema, { error: "Au moins une équipe est requise" })
@@ -51,11 +48,11 @@ const foundedOnSchema = z.iso
     "La date de création ne peut pas être dans le futur",
   );
 
-/** Modification partielle du profil : les champs inconnus (id, statut…) sont ignorés. */
+/** Modification partielle du profil : les champs inconnus (id, statut, ville…) sont ignorés. */
 export const updateClubSchema = z
   .object({
     name: clubNameSchema.optional(),
-    city: clubCitySchema.optional(),
+    communeId: communeIdSchema.optional(),
     ffhbNumber: ffhbNumberSchema.optional(),
     foundedOn: foundedOnSchema.nullable().optional(),
     contactEmail: emailSchema.optional(),

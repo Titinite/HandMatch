@@ -2,6 +2,7 @@ import type { OwnClub, OwnClubPatch, PatchOutcome } from "../repositories/own-cl
 import { applyClubPatch, findOwnClub } from "../repositories/own-club.repository.js";
 import { AppError } from "../utils/app-error.js";
 import { toClubConflictError } from "./club-errors.js";
+import { requireCommune } from "./commune.service.js";
 
 export async function getOwnClub(userId: string): Promise<OwnClub> {
   const club = await findOwnClub(userId);
@@ -12,9 +13,16 @@ export async function getOwnClub(userId: string): Promise<OwnClub> {
 }
 
 export async function updateOwnClub(userId: string, patch: OwnClubPatch): Promise<OwnClub> {
+  let effectivePatch = patch;
+  if (patch.communeId !== undefined) {
+    // La ville affichée suit la commune choisie : jamais fournie par le client.
+    const commune = await requireCommune(patch.communeId);
+    effectivePatch = { ...patch, communeId: commune.id, city: commune.name };
+  }
+
   let outcome: PatchOutcome;
   try {
-    outcome = await applyClubPatch(userId, patch);
+    outcome = await applyClubPatch(userId, effectivePatch);
   } catch (error) {
     const conflict = toClubConflictError(error);
     if (conflict) {

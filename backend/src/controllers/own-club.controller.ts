@@ -11,6 +11,7 @@ function toResponse(club: OwnClub): OwnClub {
     id: club.id,
     name: club.name,
     city: club.city,
+    communeId: club.communeId,
     ffhbNumber: club.ffhbNumber,
     contactEmail: club.contactEmail,
     foundedOn: club.foundedOn,
