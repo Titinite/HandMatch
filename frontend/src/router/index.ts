@@ -2,6 +2,7 @@ import type { RouteRecordRaw } from "vue-router";
 import { createRouter, createWebHistory } from "vue-router";
 
 import type { Role } from "@/domain/roles";
+import { PROFILE_ROLES } from "@/domain/roles";
 import { useAuthStore } from "@/stores/auth";
 import { useClubStore } from "@/stores/club";
 import type { VerificationStatus } from "@/types/club";
@@ -90,6 +91,12 @@ export const router = createRouter({
       name: "account",
       component: () => import("@/pages/account/AccountPage.vue"),
       meta: { title: "Mon compte", requiresAuth: true },
+    },
+    {
+      path: "/profil/modifier",
+      name: "profile-edit",
+      component: () => import("@/pages/profile/ProfileEditPage.vue"),
+      meta: { title: "Modifier mon profil", roles: [...PROFILE_ROLES] },
     },
     {
       path: "/acces-refuse",

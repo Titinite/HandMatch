@@ -49,3 +49,4 @@ Un ADR n'est **jamais réécrit**. Pour changer de décision, on écrit un nouve
 | [0029](0029-inscription-des-profils-majeurs.md)              | Inscription des profils majeurs                                   | Acceptée |
 | [0030](0030-parcours-d-inscription-en-deux-etapes.md)        | Parcours d'inscription en deux étapes                             | Acceptée |
 | [0031](0031-modification-de-son-profil.md)                   | Modification de son propre profil                                 | Acceptée |
+| [0032](0032-formulaire-de-profil-adaptatif.md)               | Formulaire de profil adaptatif                                    | Acceptée |
