@@ -29,6 +29,7 @@ export interface CreateClubInput {
   city: string;
   communeId: string;
   ffhbNumber: string;
+  slug: string;
   teams: { name: string; level: ClubLevel; gender: ClubGender }[];
 }
 
@@ -66,10 +67,10 @@ async function insertClub(
   input: CreateClubInput,
 ): Promise<Omit<Club, "teams">> {
   const { rows } = await client.query<ClubRow>(
-    `INSERT INTO clubs (user_id, name, ffhb_number, city, commune_id, contact_email)
-     VALUES ($1, $2, $3, $4, $5, $6)
+    `INSERT INTO clubs (user_id, name, ffhb_number, city, commune_id, contact_email, slug)
+     VALUES ($1, $2, $3, $4, $5, $6, $7)
      RETURNING id, name, city, verification_status`,
-    [userId, input.name, input.ffhbNumber, input.city, input.communeId, input.email],
+    [userId, input.name, input.ffhbNumber, input.city, input.communeId, input.email, input.slug],
   );
   const row = rows[0];
   if (!row) {

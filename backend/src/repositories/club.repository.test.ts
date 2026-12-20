@@ -18,6 +18,7 @@ const input = {
   city: "Bordeaux",
   communeId: "m1",
   ffhbNumber: "1234567",
+  slug: "as-exemple",
   teams: [{ name: "U18", level: "u18" as const, gender: "mixte" as const }],
 };
 

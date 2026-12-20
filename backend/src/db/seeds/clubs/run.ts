@@ -2,6 +2,7 @@ import { hash } from "@node-rs/argon2";
 import type pg from "pg";
 
 import { buildTeamName } from "../../../domain/club-levels.js";
+import { buildClubSlug } from "../../../domain/club-slug.js";
 import type { SeedClub } from "./data.js";
 import { SEED_CLUBS } from "./data.js";
 import {
@@ -40,9 +41,9 @@ async function seedClub(
       `INSERT INTO clubs (
          user_id, name, ffhb_number, city, founded_on, contact_email,
          verification_status, verification_reviewed_by, verification_reviewed_at,
-         verification_note, verification_requested_at, created_at, commune_id
+         verification_note, verification_requested_at, created_at, commune_id, slug
        )
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $11, $12)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $11, $12, $13)
        ON CONFLICT DO NOTHING
        RETURNING id`,
       [
@@ -58,6 +59,7 @@ async function seedClub(
         club.note ?? null,
         requestedAt,
         commune.id,
+        buildClubSlug(club.name, commune.name),
       ],
     );
     const clubId = rows[0]?.id;
