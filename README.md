@@ -88,6 +88,20 @@ Crée dix clubs fictifs autour de Bordeaux, avec leurs équipes et leur journal 
 - Les numéros FFHB `9990001` à `9990010` sont factices : le préfixe `999` est réservé aux données de test.
 - La liste complète est dans [`backend/src/db/seeds/clubs/data.ts`](backend/src/db/seeds/clubs/data.ts).
 
+### Profils de test
+
+```bash
+docker compose exec backend npm run seed:profiles
+```
+
+Crée 22 profils fictifs autour de Bordeaux (15 joueurs, 4 entraîneurs, 3 bénévoles, tous majeurs) avec leur compte, leurs postes, niveaux recherchés, historique de carrière et acceptations légales. Il faut avoir importé les communes (`npm run import:communes`) avant. Le script est rejouable (un profil déjà présent est ignoré) et refuse de s'exécuter en production.
+
+- Les comptes `joueur@`, `entraineur@` et `benevole@handmatch.test` reçoivent chacun un profil ; les autres ont des emails `prenom.nom@handmatch.test` (mot de passe `HandMatch-dev-1`).
+- Six profils sont « non disponibles » et quatre sont incomplets, pour tester les états.
+- Les téléphones sont dans la plage `06 39 98 xx xx`, réservée à la fiction.
+- Les profils mineurs seront ajoutés avec l'epic Protection des mineurs.
+- La liste complète est dans [`backend/src/db/seeds/profiles/data.ts`](backend/src/db/seeds/profiles/data.ts).
+
 ## Référentiel des communes
 
 Les communes françaises (nom, codes postaux, coordonnées) sont importées en base depuis l'API Géo. À faire une fois par environnement, après les migrations, puis pour rafraîchir les données :
@@ -136,6 +150,7 @@ Backend : architecture en couches (routes, controllers, services, repositories).
 | `migrate:up` / `migrate:down` / `migrate:create` |    ✓    |          | Migrations (voir [`docs/database.md`](docs/database.md)) |
 | `seed`                                           |    ✓    |          | Comptes de test (développement uniquement)               |
 | `seed:clubs`                                     |    ✓    |          | Clubs de test (développement uniquement)                 |
+| `seed:profiles`                                  |    ✓    |          | Profils de test (développement uniquement)               |
 
 `npm run knip` (dans `backend/` ou `frontend/`) détecte le code, les exports et les dépendances inutilisés. La CI l'exécute à titre informatif.
 
@@ -211,4 +226,4 @@ Le format est vérifié automatiquement à chaque commit (commitlint).
 | [`docs/configuration.md`](docs/configuration.md)               | Variables d'environnement, secrets et scan gitleaks                           |
 | [`docs/securite-dependances.md`](docs/securite-dependances.md) | Maintenance et sécurité des dépendances                                       |
 | [`docs/conception`](docs/conception)                           | Cahier des charges, charte graphique, juridique, maquettes, plan opérationnel |
-| [docs/administration.md](docs/administration.md)               | Compte administrateur et vérification des clubs                               |
+| [`docs/administration.md`](docs/administration.md)             | Compte administrateur et vérification des clubs                               |

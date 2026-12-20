@@ -1,5 +1,7 @@
 import pg from "pg";
 
+import { normalizeSearchText } from "../../domain/communes.js";
+
 // Mot de passe de développement uniquement : ne jamais utiliser en production.
 export const SEED_PASSWORD = "HandMatch-dev-1";
 export const ADMIN_SEED_EMAIL = "admin@handmatch.test";
@@ -42,4 +44,22 @@ export async function ensureUser(
     throw new Error(`Compte introuvable après création : ${email}`);
   }
   return id;
+}
+
+/** Commune du référentiel portant ce nom (la plus peuplée en cas d'homonymes). */
+export async function findCommune(
+  client: pg.Client,
+  city: string,
+): Promise<{ id: string; name: string }> {
+  const { rows } = await client.query<{ id: string; name: string }>(
+    "SELECT id, name FROM communes WHERE search_name = $1 ORDER BY population DESC LIMIT 1",
+    [normalizeSearchText(city)],
+  );
+  const commune = rows[0];
+  if (!commune) {
+    throw new Error(
+      `Commune introuvable : ${city}. Importe d'abord le référentiel : npm run import:communes.`,
+    );
+  }
+  return commune;
 }
