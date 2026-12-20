@@ -18,6 +18,7 @@ export function createTestRouter() {
       { path: "/admin/clubs", name: "admin-clubs", component: page },
       { path: "/admin/clubs/:id", name: "admin-club-detail", component: page },
       { path: "/compte", name: "account", component: page },
+      { path: "/profil/modifier", name: "profile-edit", component: page },
     ],
   });
 }
