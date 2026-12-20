@@ -2,7 +2,6 @@ import { hash } from "@node-rs/argon2";
 import type pg from "pg";
 
 import { buildTeamName } from "../../../domain/club-levels.js";
-import { normalizeSearchText } from "../../../domain/communes.js";
 import type { SeedClub } from "./data.js";
 import { SEED_CLUBS } from "./data.js";
 import {
@@ -10,23 +9,9 @@ import {
   assertDevelopment,
   connectFromEnv,
   ensureUser,
+  findCommune,
   SEED_PASSWORD,
 } from "../shared.js";
-
-/** Commune du référentiel portant ce nom (la plus peuplée en cas d'homonymes). */
-async function findCommune(client: pg.Client, city: string): Promise<{ id: string; name: string }> {
-  const { rows } = await client.query<{ id: string; name: string }>(
-    "SELECT id, name FROM communes WHERE search_name = $1 ORDER BY population DESC LIMIT 1",
-    [normalizeSearchText(city)],
-  );
-  const commune = rows[0];
-  if (!commune) {
-    throw new Error(
-      `Commune introuvable : ${city}. Importe d'abord le référentiel : npm run import:communes.`,
-    );
-  }
-  return commune;
-}
 
 const HOUR_MS = 3_600_000;
 /** Délai entre la demande et la décision, pour les clubs déjà traités. */
