@@ -54,8 +54,8 @@ describe.skipIf(!databaseUrl)("rattachement des clubs et des profils aux commune
     return rows[0]?.id ?? "";
   }
 
-  const insertClub = `INSERT INTO clubs (user_id, name, ffhb_number, city, contact_email, commune_id)
-                      VALUES ($1, 'Club', '9990999', 'Ville', 'club@exemple.test', $2)`;
+  const insertClub = `INSERT INTO clubs (user_id, name, ffhb_number, city, contact_email, commune_id, slug)
+                      VALUES ($1, 'Club', '9990999', 'Ville', 'club@exemple.test', $2, 'club-liens-communes')`;
   const insertProfile = `INSERT INTO profiles (user_id, first_name, last_name, date_of_birth, slug, commune_id)
                          VALUES ($1, 'A', 'B', '2000-01-01', $3, $2)`;
 

@@ -33,3 +33,8 @@ export function toClubConflictError(error: unknown): AppError | null {
   }
   return null;
 }
+
+/** Vrai si l'erreur est une violation de la contrainte d'unicité nommée. */
+export function isUniqueViolationOf(error: unknown, constraint: string): boolean {
+  return getViolatedConstraint(error) === constraint;
+}

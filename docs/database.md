@@ -78,6 +78,8 @@ Un club par compte propriétaire (`user_id`, rôle `club` : vérifié par le ser
 
 Index : `verification_status`, `city`, `name`.
 
+`slug` (`text`, unique, `^[a-z0-9]+(-[a-z0-9]+)*$`) : identifiant de lecture de l'URL publique du club. Fixé à l'inscription à partir du nom (puis nom et ville, puis un numéro en cas de collision) et jamais modifié ensuite, pour que les liens partagés restent valables. Les segments `me`, `register` et `levels` sont réservés par l'API.
+
 ### `club_teams`
 
 Équipes et niveaux d'un club (ex. « Séniors Régionale 1 », U18). `club_id` référence `clubs` en cascade : supprimer un club supprime ses équipes. `level` est optionnel, à préciser avec le ticket de gestion des équipes.

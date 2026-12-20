@@ -35,6 +35,18 @@ La session est portée par le cookie `handmatch_session` (`httpOnly`), posé à 
 - `email` sert à la fois de compte et de contact du club.
 - `club` : `{ id, name, city, verificationStatus, teams: [{ id, name, level, gender }] }`.
 
+### Fiche publique d'un club
+
+| Méthode | Route          | Réponse        |
+| ------- | -------------- | -------------- |
+| GET     | `/clubs/:slug` | 200 `{ club }` |
+
+Route publique ([ADR-0033](adr/0033-fiche-publique-d-un-club.md)). Seul un club vérifié a une fiche : un club en attente, refusé, suspendu, supprimé ou inconnu renvoie le même 404 `CLUB_NOT_FOUND`.
+
+- `club` = `{ slug, name, city, region, foundedOn, ffhbNumber, logoUrl, teams, stats }`. `teams` : `[{ name, level, gender }]`. `stats` : `{ teamCount, levelCount, yearsOfExistence, activeOffers, members }` (offres et membres valent 0 tant que ces fonctionnalités ne sont pas livrées).
+- `region` est déduite du code INSEE de la commune (`null` pour un club sans commune). `logoUrl` vaut `null` tant que le téléversement n'existe pas.
+- Le slug est fixé à l'inscription du club et ne change pas si le club est renommé.
+
 ## Profils
 
 | Méthode | Route                | Corps                                                                                       | Réponse                          |
