@@ -92,7 +92,7 @@ describe("ProfileEditPage", () => {
   it("présente l'interrupteur « En recherche active » avec son explication", async () => {
     const wrapper = await mountPage();
 
-    expect(wrapper.get("input[role='switch']").exists()).toBe(true);
+    expect(wrapper.find("input[role='switch']").exists()).toBe(true);
     expect(wrapper.text()).toContain("En recherche active");
     expect(wrapper.text()).toContain("Les clubs voient que vous êtes disponible dès maintenant.");
   });
