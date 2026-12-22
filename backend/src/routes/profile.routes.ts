@@ -1,12 +1,25 @@
 import { Router } from "express";
 
+import {
+  addCareerEntry,
+  listCareer,
+  removeCareerEntry,
+  replaceCareerEntry,
+} from "../controllers/career.controller.js";
 import { getOwnProfile, updateOwnProfile } from "../controllers/own-profile.controller.js";
 import { registerProfile } from "../controllers/profile.controller.js";
-import { requireAuth, requireRole } from "../middlewares/auth.js";
 import { PROFILE_ROLES } from "../domain/roles.js";
+import { requireAuth, requireRole } from "../middlewares/auth.js";
 
 export const profileRouter = Router();
 
+/** Réservé aux comptes joueur, entraîneur et bénévole. */
+const profileOnly = [requireAuth, requireRole(...PROFILE_ROLES)];
+
 profileRouter.post("/register", registerProfile);
-profileRouter.get("/me", requireAuth, requireRole(...PROFILE_ROLES), getOwnProfile);
-profileRouter.patch("/me", requireAuth, requireRole(...PROFILE_ROLES), updateOwnProfile);
+profileRouter.get("/me", ...profileOnly, getOwnProfile);
+profileRouter.patch("/me", ...profileOnly, updateOwnProfile);
+profileRouter.get("/me/career", ...profileOnly, listCareer);
+profileRouter.post("/me/career", ...profileOnly, addCareerEntry);
+profileRouter.put("/me/career/:id", ...profileOnly, replaceCareerEntry);
+profileRouter.delete("/me/career/:id", ...profileOnly, removeCareerEntry);
