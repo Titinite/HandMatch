@@ -87,6 +87,12 @@ export const router = createRouter({
       meta: { title: "Profil du club", roles: ["club"] },
     },
     {
+      path: "/clubs",
+      name: "club-list",
+      component: () => import("@/pages/club/ClubListPage.vue"),
+      meta: { title: "Clubs" },
+    },
+    {
       // Au pluriel : `/club/statut` et `/club/profil` sont des pages du compte club.
       path: "/clubs/:slug",
       name: "club-public",
