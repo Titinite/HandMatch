@@ -74,6 +74,7 @@
       <p v-if="success" class="edit__success" role="status">{{ success }}</p>
       <BaseButton type="submit" :disabled="isSubmitting">Enregistrer</BaseButton>
     </form>
+    <CareerSection v-if="current" />
   </div>
 </template>
 
@@ -86,6 +87,7 @@ import BaseInput from "@/components/base/BaseInput.vue";
 import BaseSwitch from "@/components/base/BaseSwitch.vue";
 import BaseTextarea from "@/components/base/BaseTextarea.vue";
 import CommuneField from "@/components/commune/CommuneField.vue";
+import CareerSection from "@/components/profile/CareerSection.vue";
 import { useFormErrors } from "@/composables/useFormErrors";
 import { CLUB_LEVEL_OPTIONS } from "@/domain/club";
 import { formatFrenchMobile, normalizeFrenchMobile } from "@/domain/phone";
