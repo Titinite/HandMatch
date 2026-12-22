@@ -22,3 +22,8 @@ export const CLUB_GENDER_OPTIONS: { value: string; label: string }[] = [
 
 /** 7 chiffres selon la maquette : à confirmer avec l'annuaire fédéral. */
 export const FFHB_NUMBER_PATTERN = /^\d{7}$/;
+
+/** Libellé d'un niveau ; le code lui-même s'il est inconnu du frontend. */
+export function clubLevelLabel(value: string): string {
+  return CLUB_LEVEL_OPTIONS.find((option) => option.value === value)?.label ?? value;
+}

@@ -82,6 +82,7 @@ const hasProfile = computed(
 
 const links = [
   { to: "/", label: "Accueil" },
+  { to: "/clubs", label: "Clubs" },
   ...(import.meta.env.DEV ? [{ to: "/design-system", label: "Design system" }] : []),
 ];
 
