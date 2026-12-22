@@ -13,6 +13,9 @@ vi.mock("@/services/api", async (importOriginal) => ({
   api: { get: vi.fn(), post: vi.fn(), patch: vi.fn() },
 }));
 
+// La section carrière a ses propres tests : elle est neutralisée ici.
+vi.mock("@/components/profile/CareerSection.vue", () => ({ default: { render: () => null } }));
+
 const PROFILE: OwnProfile = {
   id: "p1",
   slug: "karim-4f2a9c",
