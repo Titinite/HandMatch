@@ -35,6 +35,18 @@ La session est portée par le cookie `handmatch_session` (`httpOnly`), posé à 
 - `email` sert à la fois de compte et de contact du club.
 - `club` : `{ id, name, city, verificationStatus, teams: [{ id, name, level, gender }] }`.
 
+### Liste des clubs
+
+| Méthode | Route    | Réponse                     |
+| ------- | -------- | --------------------------- |
+| GET     | `/clubs` | 200 `{ clubs, pagination }` |
+
+Route publique ([ADR-0034](adr/0034-liste-publique-des-clubs.md)). Seuls les clubs vérifiés apparaissent, triés par nom (sans tenir compte des accents ni de la casse).
+
+- Paramètres : `page` (défaut 1, de 1 à 1000), `pageSize` (défaut 12, **50 au maximum** : au-delà, 400 `VALIDATION_ERROR`), `name` (le nom contient la saisie) et `city` (la ville commence par la saisie). Les deux recherches ignorent la casse, les accents et la ponctuation ; une saisie sans lettre ni chiffre ne filtre pas.
+- `clubs` : `[{ slug, name, city, logoUrl, levels }]`. `levels` : niveaux distincts des équipes, du plus haut au plus bas. `logoUrl` vaut `null` tant que le téléversement n'existe pas.
+- `pagination` : `{ page, pageSize, total, totalPages }`. Une page au-delà de la dernière renvoie 200 avec `clubs: []`.
+
 ### Fiche publique d'un club
 
 | Méthode | Route          | Réponse        |
