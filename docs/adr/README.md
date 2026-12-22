@@ -52,3 +52,4 @@ Un ADR n'est **jamais réécrit**. Pour changer de décision, on écrit un nouve
 | [0032](0032-formulaire-de-profil-adaptatif.md)               | Formulaire de profil adaptatif                                    | Acceptée |
 | [0033](0033-fiche-publique-d-un-club.md)                     | Fiche publique d'un club                                          | Acceptée |
 | [0034](0034-liste-publique-des-clubs.md)                     | Liste publique des clubs                                          | Acceptée |
+| [0035](0035-historique-de-carriere.md)                       | Historique de carrière                                            | Acceptée |

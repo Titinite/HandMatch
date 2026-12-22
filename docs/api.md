@@ -88,6 +88,22 @@ Réservé aux rôles `joueur`, `entraineur` et `benevole` ([ADR-0031](adr/0031-m
 - `profile` = `{ id, slug, firstName, lastName, age, role, status, phone, communeId, city, mobilityKm, positions, soughtLevels, about, isAvailable }`. L'âge est calculé ; la date de naissance n'est jamais renvoyée ni modifiable.
 - 404 `PROFILE_NOT_FOUND` si le compte n'a pas de profil.
 
+### Sa carrière
+
+Même réservation que le profil (rôles `joueur`, `entraineur`, `benevole`) : l'entrée est toujours celle du compte de la session ([ADR-0035](adr/0035-historique-de-carriere.md)).
+
+| Méthode | Route                     | Corps                               | Réponse           |
+| ------- | ------------------------- | ----------------------------------- | ----------------- |
+| GET     | `/profiles/me/career`     | -                                   | 200 `{ entries }` |
+| POST    | `/profiles/me/career`     | `{ clubName, startYear, endYear? }` | 201 `{ entry }`   |
+| PUT     | `/profiles/me/career/:id` | `{ clubName, startYear, endYear? }` | 200 `{ entry }`   |
+| DELETE  | `/profiles/me/career/:id` | -                                   | 204               |
+
+- `entry` = `{ id, clubName, startYear, endYear }`. `endYear` vaut `null` pour le club actuel (champ absent ou `null` à l'envoi). Le tri va du club actuel au plus ancien.
+- `clubName` : texte libre de 1 à 100 caractères, sans caractère de contrôle. Années entières de 1950 à l'année en cours + 1 ; `endYear` supérieur ou égal à `startYear`.
+- 20 entrées au plus par profil : 409 `CAREER_LIMIT_REACHED` au-delà.
+- Une entrée inconnue ou appartenant à un autre compte renvoie le même 404 `CAREER_ENTRY_NOT_FOUND`. 404 `PROFILE_NOT_FOUND` si le compte n'a pas de profil.
+
 ## Communes
 
 | Méthode | Route          | Réponse            |

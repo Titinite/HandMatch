@@ -3,7 +3,7 @@ import { applyProfilePatch, findOwnProfile } from "../repositories/own-profile.r
 import { AppError } from "../utils/app-error.js";
 import { requireCommune } from "./commune.service.js";
 
-function profileNotFound(): AppError {
+export function profileNotFound(): AppError {
   return new AppError(404, "PROFILE_NOT_FOUND", "Aucun profil n'est associé à ce compte");
 }
 
