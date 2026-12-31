@@ -104,6 +104,27 @@ Même réservation que le profil (rôles `joueur`, `entraineur`, `benevole`) : l
 - 20 entrées au plus par profil : 409 `CAREER_LIMIT_REACHED` au-delà.
 - Une entrée inconnue ou appartenant à un autre compte renvoie le même 404 `CAREER_ENTRY_NOT_FOUND`. 404 `PROFILE_NOT_FOUND` si le compte n'a pas de profil.
 
+### Fiche d'un profil (vue club)
+
+| Méthode | Route             | Réponse           |
+| ------- | ----------------- | ----------------- |
+| GET     | `/profiles/:slug` | 200 `{ profile }` |
+
+Réservée aux comptes connectés ([ADR-0036](adr/0036-fiche-d-un-profil-vue-club.md)) :
+
+| Qui consulte                        | Résultat                                                              |
+| ----------------------------------- | --------------------------------------------------------------------- |
+| Visiteur anonyme                    | 401                                                                   |
+| Club vérifié, administrateur        | 200 pour un profil actif et majeur                                    |
+| Club en attente, refusé ou suspendu | 403 `CLUB_NOT_VERIFIED` (`details.verificationStatus`)                |
+| Joueur, entraîneur, bénévole        | 200 pour **son propre** profil, 403 pour tout autre (existant ou non) |
+| Parent                              | 403                                                                   |
+
+- Profil inexistant, désactivé, en attente de consentement, supprimé ou **mineur** : même 404 `PROFILE_NOT_FOUND`.
+- `profile` = `{ slug, firstName, role, age, dateOfBirth, city, distanceKm, mobilityKm, positions, soughtLevels, isAvailable, about, photoUrl, phoneMasked, career }`. `career` : `[{ clubName, startYear, endYear }]`, du plus récent au plus ancien.
+- `distanceKm` : distance entre la commune du club qui consulte et celle du profil, arrondie au km ; `null` pour un administrateur, un propriétaire ou si une commune manque. `phoneMasked` : « 06 •• •• •• 42 ». `photoUrl` vaut `null` tant que le téléversement n'existe pas.
+- Jamais renvoyés : nom de famille, email, téléphone complet, identifiants internes, coordonnées.
+
 ## Communes
 
 | Méthode | Route          | Réponse            |
