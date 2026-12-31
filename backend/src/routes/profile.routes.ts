@@ -8,6 +8,7 @@ import {
 } from "../controllers/career.controller.js";
 import { getOwnProfile, updateOwnProfile } from "../controllers/own-profile.controller.js";
 import { registerProfile } from "../controllers/profile.controller.js";
+import { getPublicProfile } from "../controllers/public-profile.controller.js";
 import { PROFILE_ROLES } from "../domain/roles.js";
 import { requireAuth, requireRole } from "../middlewares/auth.js";
 
@@ -23,3 +24,6 @@ profileRouter.get("/me/career", ...profileOnly, listCareer);
 profileRouter.post("/me/career", ...profileOnly, addCareerEntry);
 profileRouter.put("/me/career/:id", ...profileOnly, replaceCareerEntry);
 profileRouter.delete("/me/career/:id", ...profileOnly, removeCareerEntry);
+// En dernier : `/me` doit être résolu avant le paramètre `:slug`. L'accès (club vérifié,
+// administrateur ou propriétaire) est décidé par le service.
+profileRouter.get("/:slug", requireAuth, getPublicProfile);
