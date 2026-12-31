@@ -100,6 +100,13 @@ export const router = createRouter({
       meta: { title: "Fiche du club" },
     },
     {
+      // Au pluriel : `/profil/modifier` est la page de modification de son propre profil.
+      path: "/profils/:slug",
+      name: "profile-public",
+      component: () => import("@/pages/profile/PublicProfilePage.vue"),
+      meta: { title: "Fiche d'un profil", requiresAuth: true },
+    },
+    {
       path: "/compte",
       name: "account",
       component: () => import("@/pages/account/AccountPage.vue"),

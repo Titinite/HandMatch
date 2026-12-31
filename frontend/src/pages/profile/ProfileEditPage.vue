@@ -2,6 +2,11 @@
   <div class="container edit">
     <p class="edit__kicker">Mon profil</p>
     <h1>Modifier mon profil</h1>
+    <p v-if="current">
+      <RouterLink :to="{ name: 'profile-public', params: { slug: current.slug } }">
+        Voir mon profil tel que les clubs le voient
+      </RouterLink>
+    </p>
 
     <p v-if="isLoading" role="status">Chargement…</p>
     <p v-else-if="loadError" class="edit__error" role="alert">{{ loadError }}</p>
@@ -80,6 +85,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
+import { RouterLink } from "vue-router";
 
 import BaseButton from "@/components/base/BaseButton.vue";
 import BaseCheckboxGroup from "@/components/base/BaseCheckboxGroup.vue";

@@ -212,3 +212,13 @@ describe("ProfileEditPage", () => {
     expect(wrapper.find("form").exists()).toBe(false);
   });
 });
+
+describe("ProfileEditPage : aperçu de la fiche vue club", () => {
+  it("propose de voir son profil tel que les clubs le voient", async () => {
+    const wrapper = await mountPage();
+
+    const link = wrapper.find("a[href='/profils/karim-4f2a9c']");
+    expect(link.exists()).toBe(true);
+    expect(link.text()).toContain("tel que les clubs le voient");
+  });
+});
