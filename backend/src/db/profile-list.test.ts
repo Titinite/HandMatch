@@ -146,11 +146,11 @@ describe.skipIf(!databaseUrl)("liste des profils (vraie base)", () => {
   it("trie les disponibles d'abord, puis les plus récents", async () => {
     await createProfile("ancien", { available: true, createdAt: "2026-01-01T10:00:00Z" });
     await createProfile("recent", { available: true, createdAt: "2026-06-01T10:00:00Z" });
-    await createProfile("indispoRecent", { createdAt: "2026-12-01T10:00:00Z" });
+    await createProfile("indisporecent", { createdAt: "2026-12-01T10:00:00Z" });
 
     const names = (await search()).map((item) => item.firstName);
 
-    expect(names).toEqual(["recent", "ancien", "indispoRecent"]);
+    expect(names).toEqual(["recent", "ancien", "indisporecent"]);
   });
 
   it("applique la limite et le décalage, avec le total de la base", async () => {
