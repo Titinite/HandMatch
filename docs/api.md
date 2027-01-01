@@ -125,6 +125,20 @@ Réservée aux comptes connectés ([ADR-0036](adr/0036-fiche-d-un-profil-vue-clu
 - `distanceKm` : distance entre la commune du club qui consulte et celle du profil, arrondie au km ; `null` pour un administrateur, un propriétaire ou si une commune manque. `phoneMasked` : « 06 •• •• •• 42 ». `photoUrl` vaut `null` tant que le téléversement n'existe pas.
 - Jamais renvoyés : nom de famille, email, téléphone complet, identifiants internes, coordonnées.
 
+### Liste des profils (vue club)
+
+| Méthode | Route       | Réponse                        |
+| ------- | ----------- | ------------------------------ |
+| GET     | `/profiles` | 200 `{ profiles, pagination }` |
+
+Mêmes règles d'accès que la fiche, sans le cas du propriétaire ([ADR-0037](adr/0037-liste-des-profils-vue-club.md)) : 401 sans session ; 403 `CLUB_NOT_VERIFIED` pour un club en attente, refusé ou suspendu ; 403 `FORBIDDEN` pour un joueur, entraîneur, bénévole ou parent ; 200 pour un club vérifié et un administrateur.
+
+- Seuls les profils **actifs et majeurs** apparaissent. Tri : disponibles d'abord, puis les plus récents.
+- Paramètres : `page` (défaut 1, de 1 à 1000), `pageSize` (défaut 12, **50 au maximum** : au-delà, 400 `VALIDATION_ERROR`), `role` (`joueur`, `entraineur` ou `benevole`) et `available=true` (disponibles uniquement ; toute autre valeur donne 400).
+- `profiles` : `[{ slug, firstName, role, age, positions, city, distanceKm, soughtLevels, isAvailable, photoUrl }]`. `positions` et `soughtLevels` : du plus haut au plus bas niveau pour ces derniers. `distanceKm` : depuis la commune du club qui consulte, arrondie au km (`null` pour un administrateur ou sans commune). `photoUrl` vaut `null` tant que le téléversement n'existe pas.
+- `pagination` : `{ page, pageSize, total, totalPages }`. Une page au-delà de la dernière renvoie 200 avec `profiles: []`.
+- Jamais renvoyés : nom de famille, date de naissance, email, téléphone, identifiants internes, coordonnées. La fiche (`/profiles/:slug`) donne le détail.
+
 ## Communes
 
 | Méthode | Route          | Réponse            |

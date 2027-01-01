@@ -1,5 +1,5 @@
 /** Âge à partir duquel une personne est majeure. */
-const ADULT_AGE = 18;
+export const ADULT_AGE = 18;
 /** Dernier âge (inclus) pour lequel l'accord d'un parent ou tuteur est requis. */
 const PARENTAL_CONSENT_MAX_AGE = 15;
 /** Âge maximal plausible pour une date de naissance. */
