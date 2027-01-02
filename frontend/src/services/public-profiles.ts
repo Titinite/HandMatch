@@ -1,4 +1,5 @@
 import { api } from "@/services/api";
+import type { ProfileListParams, PublicProfileList } from "@/types/profile-list";
 import type { PublicProfile } from "@/types/public-profile";
 
 interface PublicProfileResponse {
@@ -15,4 +16,22 @@ export async function getPublicProfile(slug: string, signal?: AbortSignal): Prom
     signal,
   );
   return response.profile;
+}
+
+/**
+ * Profils actifs et majeurs, paginés, pour un club vérifié ou un administrateur ;
+ * seuls les filtres renseignés sont envoyés.
+ */
+export async function listPublicProfiles(
+  params: ProfileListParams,
+  signal?: AbortSignal,
+): Promise<PublicProfileList> {
+  const search = new URLSearchParams({ page: String(params.page) });
+  if (params.role !== "") {
+    search.set("role", params.role);
+  }
+  if (params.availableOnly) {
+    search.set("available", "true");
+  }
+  return api.get<PublicProfileList>(`/profiles?${search.toString()}`, signal);
 }

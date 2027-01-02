@@ -62,3 +62,30 @@ describe("AppHeader : lien vers le profil", () => {
     expect(mountHeader().text()).not.toContain("Mon profil");
   });
 });
+
+describe("AppHeader : lien vers la liste des profils", () => {
+  it.each(["club", "admin"] as const)("propose « Profils » à un %s", (role) => {
+    const auth = useAuthStore();
+    auth.isLoaded = true;
+    auth.user = { id: "u1", email: "x@exemple.fr", role };
+
+    expect(mountHeader().find("a[href='/profils']").exists()).toBe(true);
+  });
+
+  it.each(["joueur", "entraineur", "benevole", "parent"] as const)(
+    "ne le propose pas à un %s",
+    (role) => {
+      const auth = useAuthStore();
+      auth.isLoaded = true;
+      auth.user = { id: "u1", email: "x@exemple.fr", role };
+
+      expect(mountHeader().find("a[href='/profils']").exists()).toBe(false);
+    },
+  );
+
+  it("ne le propose pas à un visiteur", () => {
+    useAuthStore().isLoaded = true;
+
+    expect(mountHeader().find("a[href='/profils']").exists()).toBe(false);
+  });
+});

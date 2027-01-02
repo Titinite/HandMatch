@@ -100,6 +100,13 @@ export const router = createRouter({
       meta: { title: "Fiche du club" },
     },
     {
+      // Réservée aux clubs et aux administrateurs ; le statut « vérifié » du club est contrôlé par l'API.
+      path: "/profils",
+      name: "profile-list",
+      component: () => import("@/pages/profile/ProfileListPage.vue"),
+      meta: { title: "Profils", roles: ["club", "admin"] },
+    },
+    {
       // Au pluriel : `/profil/modifier` est la page de modification de son propre profil.
       path: "/profils/:slug",
       name: "profile-public",
