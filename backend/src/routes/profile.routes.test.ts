@@ -19,6 +19,7 @@ function payload(overrides: Record<string, unknown> = {}): Record<string, unknow
     firstName: "Karim",
     lastName: "Benali",
     dateOfBirth: "2000-05-14",
+    gender: "masculin",
     role: "joueur",
     email: "karim@exemple.fr",
     password: PASSWORD,
@@ -224,5 +225,46 @@ describe("POST /api/v1/profiles/register", () => {
     expect(response.status).toBe(500);
     expect(JSON.stringify(response.body)).not.toContain("panne de base");
     expect(response.get("Set-Cookie")).toBeUndefined();
+  });
+});
+
+describe("POST /api/v1/profiles/register : genre", () => {
+  it.each(["masculin", "feminin", "non_precise"])("enregistre le genre %s", async (gender) => {
+    const response = await register(payload({ gender }));
+
+    expect(response.status).toBe(201);
+    expect(createProfileAccount).toHaveBeenCalledWith(expect.objectContaining({ gender }));
+  });
+
+  it("refuse une inscription sans genre, sans créer de compte", async () => {
+    const withoutGender = payload({ gender: undefined });
+
+    const response = await register(withoutGender);
+
+    expect(response.status).toBe(400);
+    expect(response.body).toMatchObject({
+      code: "VALIDATION_ERROR",
+      details: [{ field: "gender", message: "Genre requis" }],
+    });
+    expect(createProfileAccount).not.toHaveBeenCalled();
+  });
+
+  it.each(["mixte", "autre", ""])(
+    "refuse le genre « %s », sans créer de compte",
+    async (gender) => {
+      const response = await register(payload({ gender }));
+
+      expect(response.status).toBe(400);
+      expect(response.body).toMatchObject({
+        details: [{ field: "gender", message: "Genre invalide" }],
+      });
+      expect(createProfileAccount).not.toHaveBeenCalled();
+    },
+  );
+
+  it("ne renvoie pas le genre dans la réponse d'inscription", async () => {
+    const response = await register(payload({ gender: "feminin" }));
+
+    expect(JSON.stringify(response.body)).not.toContain("feminin");
   });
 });

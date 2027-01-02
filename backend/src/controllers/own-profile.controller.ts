@@ -12,6 +12,7 @@ function toResponse(profile: OwnProfile) {
     slug: profile.slug,
     firstName: profile.firstName,
     lastName: profile.lastName,
+    gender: profile.gender,
     age: getAge(profile.dateOfBirth),
     role: profile.role,
     status: profile.status,

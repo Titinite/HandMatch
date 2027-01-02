@@ -137,7 +137,7 @@ describe("GET /api/v1/profiles : contenu", () => {
     const body = JSON.stringify((await get()).body);
 
     expect(body).not.toMatch(
-      /lastName|last_name|email|phone|userId|dateOfBirth|date_of_birth|latitude|longitude|"id"/i,
+      /lastName|last_name|email|phone|userId|dateOfBirth|date_of_birth|latitude|longitude|"id"|gender/i,
     );
     expect(body).not.toContain("1998");
   });

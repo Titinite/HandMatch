@@ -18,6 +18,7 @@ const input = {
   firstName: "Karim",
   lastName: "Benali",
   dateOfBirth: "2000-05-14",
+  gender: "feminin" as const,
   slug: "karim-4f2a9c",
   acceptances: [
     { document: "cgu" as const, version: "0.1" },

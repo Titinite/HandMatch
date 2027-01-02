@@ -22,6 +22,7 @@ const RECORD: PublicProfileRecord = {
   firstName: "Karim",
   dateOfBirth: "1998-03-12",
   phone: "+33639980001",
+  gender: "masculin",
   city: "Bordeaux",
   distanceKm: 11.6,
   mobilityKm: 25,
@@ -201,6 +202,7 @@ describe("GET /api/v1/profiles/:slug : contenu", () => {
         firstName: "Karim",
         role: "joueur",
         age: 28,
+        gender: "masculin",
         dateOfBirth: "1998-03-12",
         city: "Bordeaux",
         distanceKm: 12,
@@ -254,5 +256,27 @@ describe("GET /api/v1/profiles/:slug : contenu", () => {
 
     expect(response.status).toBe(403);
     expect(findPublicProfileBySlug).not.toHaveBeenCalled();
+  });
+});
+
+describe("GET /api/v1/profiles/:slug : genre", () => {
+  it.each(["club", "admin"] as const)("expose le genre à un %s", async (role) => {
+    vi.mocked(findPublicProfileBySlug).mockResolvedValue({ ...RECORD, gender: "feminin" });
+
+    const response = await get("karim-000001", role);
+
+    expect(response.body).toMatchObject({ profile: { gender: "feminin" } });
+  });
+
+  it("l'expose au propriétaire, pour l'aperçu de sa fiche", async () => {
+    vi.mocked(findPublicProfileBySlug).mockResolvedValue({
+      ...RECORD,
+      userId: "u1",
+      gender: "non_precise",
+    });
+
+    const response = await get("karim-000001", "joueur");
+
+    expect(response.body).toMatchObject({ profile: { gender: "non_precise" } });
   });
 });

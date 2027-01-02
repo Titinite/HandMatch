@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { getAgeStatus, isPlausibleBirthDate } from "../../../domain/age.js";
 import { CLUB_LEVEL_CODES } from "../../../domain/club-levels.js";
 import { normalizeFrenchMobile } from "../../../domain/phone.js";
+import { PROFILE_GENDER_CODES } from "../../../domain/profile-gender.js";
 import { POSITION_CODES } from "../../../domain/profile-positions.js";
 import { buildProfileSlug } from "../../../domain/profile-slug.js";
 import { FAKE_PHONE_PREFIX, SEED_PROFILES } from "./data.js";
@@ -99,5 +100,19 @@ describe("SEED_PROFILES", () => {
     for (const slug of slugs) {
       expect(slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
     }
+  });
+});
+
+describe("SEED_PROFILES : genre", () => {
+  it("donne à chaque profil un genre valide", () => {
+    for (const profile of SEED_PROFILES) {
+      expect(PROFILE_GENDER_CODES).toContain(profile.gender);
+    }
+  });
+
+  it("couvre les trois valeurs", () => {
+    const genders = new Set(SEED_PROFILES.map((profile) => profile.gender));
+
+    expect([...genders].sort()).toEqual([...PROFILE_GENDER_CODES].sort());
   });
 });

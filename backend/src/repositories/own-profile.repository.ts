@@ -2,6 +2,7 @@ import type { PoolClient } from "pg";
 
 import { pool } from "../db/pool.js";
 import type { ClubLevel } from "../domain/club-levels.js";
+import type { ProfileGender } from "../domain/profile-gender.js";
 import type { PositionCode } from "../domain/profile-positions.js";
 import type { ProfileRole } from "../domain/roles.js";
 import type { ProfileStatus } from "./profile.repository.js";
@@ -11,6 +12,7 @@ export interface OwnProfile {
   slug: string;
   firstName: string;
   lastName: string;
+  gender: ProfileGender;
   /** AAAA-MM-JJ : sert au calcul de l'âge, ne sort jamais de l'API. */
   dateOfBirth: string;
   phone: string | null;
@@ -29,6 +31,7 @@ export interface OwnProfile {
 export interface OwnProfilePatch {
   firstName?: string | undefined;
   lastName?: string | undefined;
+  gender?: ProfileGender | undefined;
   phone?: string | null | undefined;
   communeId?: string | undefined;
   mobilityKm?: number | undefined;
@@ -46,6 +49,7 @@ type ScalarKey = Exclude<keyof OwnProfilePatch, "positions" | "soughtLevels">;
 const PATCH_COLUMNS = {
   firstName: "first_name",
   lastName: "last_name",
+  gender: "gender",
   phone: "phone",
   communeId: "commune_id",
   mobilityKm: "mobility_km",
@@ -58,6 +62,7 @@ interface OwnProfileRow {
   slug: string;
   first_name: string;
   last_name: string;
+  gender: ProfileGender;
   date_of_birth: string;
   phone: string | null;
   commune_id: string | null;
@@ -73,7 +78,7 @@ interface OwnProfileRow {
 
 export async function findOwnProfile(userId: string): Promise<OwnProfile | null> {
   const { rows } = await pool.query<OwnProfileRow>(
-    `SELECT p.id, p.slug, p.first_name, p.last_name,
+    `SELECT p.id, p.slug, p.first_name, p.last_name, p.gender,
             to_char(p.date_of_birth, 'YYYY-MM-DD') AS date_of_birth,
             p.phone, p.commune_id, c.name AS city, p.mobility_km, p.about,
             p.is_available, p.status, u.role,
@@ -96,6 +101,7 @@ export async function findOwnProfile(userId: string): Promise<OwnProfile | null>
     slug: row.slug,
     firstName: row.first_name,
     lastName: row.last_name,
+    gender: row.gender,
     dateOfBirth: row.date_of_birth,
     phone: row.phone,
     communeId: row.commune_id,

@@ -38,9 +38,9 @@ async function seedProfile(
     const { rows } = await client.query<{ id: string }>(
       `INSERT INTO profiles (
          user_id, first_name, last_name, date_of_birth, phone, commune_id,
-         mobility_km, about, is_available, slug
+         mobility_km, about, is_available, gender, slug
        )
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
        ON CONFLICT (user_id) DO NOTHING
        RETURNING id`,
       [
@@ -53,6 +53,7 @@ async function seedProfile(
         profile.mobilityKm,
         profile.about,
         profile.isAvailable,
+        profile.gender,
         buildProfileSlug(profile.firstName, stableSuffix(index)),
       ],
     );

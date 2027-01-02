@@ -3,6 +3,7 @@ import { z } from "zod";
 import { isPlausibleBirthDate } from "../domain/age.js";
 import { CLUB_LEVEL_CODES } from "../domain/club-levels.js";
 import { normalizeFrenchMobile } from "../domain/phone.js";
+import { PROFILE_GENDER_CODES } from "../domain/profile-gender.js";
 import { POSITION_CODES } from "../domain/profile-positions.js";
 import { PROFILE_ROLES } from "../domain/roles.js";
 import { emailSchema, passwordSchema } from "./auth.schema.js";
@@ -30,6 +31,9 @@ export const registerProfileSchema = z.object({
   lastName: nameSchema("Nom"),
   dateOfBirth: dateOfBirthSchema,
   role: z.enum(PROFILE_ROLES, { error: "Rôle invalide" }),
+  gender: z.enum(PROFILE_GENDER_CODES, {
+    error: (issue) => (issue.input === undefined ? "Genre requis" : "Genre invalide"),
+  }),
   email: emailSchema,
   password: passwordSchema,
   acceptedCgu: z.literal(true, {
@@ -77,6 +81,7 @@ export const updateProfileSchema = z
   .object({
     firstName: nameSchema("Prénom").optional(),
     lastName: nameSchema("Nom").optional(),
+    gender: z.enum(PROFILE_GENDER_CODES, { error: "Genre invalide" }).optional(),
     phone: phoneSchema.optional(),
     communeId: z.uuid({ error: "Commune requise" }).optional(),
     mobilityKm: z

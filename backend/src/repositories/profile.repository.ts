@@ -1,5 +1,6 @@
 import { pool } from "../db/pool.js";
 import type { LegalDocument } from "../domain/legal.js";
+import type { ProfileGender } from "../domain/profile-gender.js";
 import type { ProfileRole } from "../domain/roles.js";
 import type { User } from "./user.repository.js";
 import { insertUser } from "./user.repository.js";
@@ -23,6 +24,7 @@ export interface CreateProfileAccountInput {
   /** AAAA-MM-JJ, déjà validée comme majeure par le service. */
   dateOfBirth: string;
   slug: string;
+  gender: ProfileGender;
   acceptances: { document: LegalDocument; version: string }[];
 }
 
@@ -51,10 +53,10 @@ export async function createProfileAccount(
     });
 
     const { rows } = await client.query<ProfileRow>(
-      `INSERT INTO profiles (user_id, first_name, last_name, date_of_birth, slug)
-       VALUES ($1, $2, $3, $4, $5)
+      `INSERT INTO profiles (user_id, first_name, last_name, date_of_birth, gender, slug)
+       VALUES ($1, $2, $3, $4, $5, $6)
        RETURNING id, slug, first_name, status`,
-      [user.id, input.firstName, input.lastName, input.dateOfBirth, input.slug],
+      [user.id, input.firstName, input.lastName, input.dateOfBirth, input.gender, input.slug],
     );
     const row = rows[0];
     if (!row) {
