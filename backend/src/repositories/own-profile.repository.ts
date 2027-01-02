@@ -4,10 +4,18 @@ import { pool } from "../db/pool.js";
 import type { ClubLevel } from "../domain/club-levels.js";
 import type { ProfileGender } from "../domain/profile-gender.js";
 import type { PositionCode } from "../domain/profile-positions.js";
+import type {
+  AgeCategory,
+  AvailabilitySlot,
+  Qualification,
+  StaffFunction,
+} from "../domain/profile-staff.js";
 import type { ProfileRole } from "../domain/roles.js";
+import type { StaffFields, StaffFieldsRow } from "./profile-staff-fields.js";
+import { STAFF_FIELDS_SQL, toStaffFields } from "./profile-staff-fields.js";
 import type { ProfileStatus } from "./profile.repository.js";
 
-export interface OwnProfile {
+export interface OwnProfile extends StaffFields {
   id: string;
   slug: string;
   firstName: string;
@@ -41,9 +49,25 @@ export interface OwnProfilePatch {
   positions?: PositionCode[] | undefined;
   /** Remplace la liste existante. */
   soughtLevels?: ClubLevel[] | undefined;
+  otherFunctionLabel?: string | null | undefined;
+  /** Remplace la liste existante. */
+  functions?: StaffFunction[] | undefined;
+  /** Remplace la liste existante. */
+  ageCategories?: AgeCategory[] | undefined;
+  /** Remplace la liste existante. */
+  availabilitySlots?: AvailabilitySlot[] | undefined;
+  /** Remplace la liste existante. */
+  qualifications?: Qualification[] | undefined;
 }
 
-type ScalarKey = Exclude<keyof OwnProfilePatch, "positions" | "soughtLevels">;
+type ListKey =
+  | "positions"
+  | "soughtLevels"
+  | "functions"
+  | "ageCategories"
+  | "availabilitySlots"
+  | "qualifications";
+type ScalarKey = Exclude<keyof OwnProfilePatch, ListKey>;
 
 /** Colonnes modifiables : liste fermée, jamais construite à partir de la saisie. */
 const PATCH_COLUMNS = {
@@ -55,9 +79,10 @@ const PATCH_COLUMNS = {
   mobilityKm: "mobility_km",
   about: "about",
   isAvailable: "is_available",
+  otherFunctionLabel: "other_function_label",
 } as const satisfies Record<ScalarKey, string>;
 
-interface OwnProfileRow {
+interface OwnProfileRow extends StaffFieldsRow {
   id: string;
   slug: string;
   first_name: string;
@@ -82,6 +107,7 @@ export async function findOwnProfile(userId: string): Promise<OwnProfile | null>
             to_char(p.date_of_birth, 'YYYY-MM-DD') AS date_of_birth,
             p.phone, p.commune_id, c.name AS city, p.mobility_km, p.about,
             p.is_available, p.status, u.role,
+            ${STAFF_FIELDS_SQL},
             COALESCE((SELECT array_agg(pp.position ORDER BY pp.position)
                       FROM profile_positions pp WHERE pp.profile_id = p.id), '{}') AS positions,
             COALESCE((SELECT array_agg(sl.level ORDER BY sl.level)
@@ -113,6 +139,7 @@ export async function findOwnProfile(userId: string): Promise<OwnProfile | null>
     role: row.role,
     positions: row.positions,
     soughtLevels: row.sought_levels,
+    ...toStaffFields(row),
   };
 }
 
@@ -161,6 +188,31 @@ export async function applyProfilePatch(
       await replaceList(client, "profile_sought_levels", "level", profileId, patch.soughtLevels);
     }
 
+    if (patch.functions !== undefined) {
+      await replaceList(client, "profile_functions", "function_code", profileId, patch.functions);
+    }
+    if (patch.ageCategories !== undefined) {
+      await replaceList(
+        client,
+        "profile_age_categories",
+        "category",
+        profileId,
+        patch.ageCategories,
+      );
+    }
+    if (patch.availabilitySlots !== undefined) {
+      await replaceList(
+        client,
+        "profile_availability_slots",
+        "slot",
+        profileId,
+        patch.availabilitySlots,
+      );
+    }
+    if (patch.qualifications !== undefined) {
+      await replaceQualifications(client, profileId, patch.qualifications);
+    }
+
     await client.query("COMMIT");
     return "updated";
   } catch (error) {
@@ -174,8 +226,13 @@ export async function applyProfilePatch(
 /** Table et colonne viennent du code, jamais de la saisie. */
 async function replaceList(
   client: PoolClient,
-  table: "profile_positions" | "profile_sought_levels",
-  column: "position" | "level",
+  table:
+    | "profile_positions"
+    | "profile_sought_levels"
+    | "profile_functions"
+    | "profile_age_categories"
+    | "profile_availability_slots",
+  column: "position" | "level" | "function_code" | "category" | "slot",
   profileId: string,
   items: string[],
 ): Promise<void> {
@@ -184,6 +241,21 @@ async function replaceList(
     await client.query(
       `INSERT INTO ${table} (profile_id, ${column}) SELECT $1, unnest($2::text[])`,
       [profileId, items],
+    );
+  }
+}
+
+async function replaceQualifications(
+  client: PoolClient,
+  profileId: string,
+  items: Qualification[],
+): Promise<void> {
+  await client.query("DELETE FROM profile_qualifications WHERE profile_id = $1", [profileId]);
+  if (items.length > 0) {
+    await client.query(
+      `INSERT INTO profile_qualifications (profile_id, title, year)
+       SELECT $1, q.title, q.year FROM unnest($2::text[], $3::integer[]) AS q(title, year)`,
+      [profileId, items.map((item) => item.title), items.map((item) => item.year)],
     );
   }
 }

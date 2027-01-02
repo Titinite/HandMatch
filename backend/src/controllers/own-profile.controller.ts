@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 
 import { getAge } from "../domain/age.js";
+import { computeCompletion } from "../domain/profile-completion.js";
 import type { OwnProfile } from "../repositories/own-profile.repository.js";
 import { updateProfileSchema } from "../schemas/profile.schema.js";
 import * as ownProfileService from "../services/own-profile.service.js";
@@ -22,8 +23,14 @@ function toResponse(profile: OwnProfile) {
     mobilityKm: profile.mobilityKm,
     positions: profile.positions,
     soughtLevels: profile.soughtLevels,
+    functions: profile.functions,
+    otherFunctionLabel: profile.otherFunctionLabel,
+    ageCategories: profile.ageCategories,
+    availabilitySlots: profile.availabilitySlots,
+    qualifications: profile.qualifications,
     about: profile.about,
     isAvailable: profile.isAvailable,
+    completion: computeCompletion(profile),
   };
 }
 

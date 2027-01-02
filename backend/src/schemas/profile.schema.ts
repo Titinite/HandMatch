@@ -7,6 +7,7 @@ import { PROFILE_GENDER_CODES } from "../domain/profile-gender.js";
 import { POSITION_CODES } from "../domain/profile-positions.js";
 import { PROFILE_ROLES } from "../domain/roles.js";
 import { emailSchema, passwordSchema } from "./auth.schema.js";
+import { staffFieldsShape } from "./profile-staff.schema.js";
 
 /** Date de naissance : réelle, passée, au plus 100 ans. Valide aussi côté serveur ce que le formulaire annonce. */
 export const dateOfBirthSchema = z.iso.date().refine((date) => isPlausibleBirthDate(date), {
@@ -104,6 +105,7 @@ export const updateProfileSchema = z
       .optional(),
     about: aboutSchema.optional(),
     isAvailable: z.boolean({ error: "Disponibilité invalide" }).optional(),
+    ...staffFieldsShape,
   })
   .refine((value) => Object.values(value).some((field) => field !== undefined), {
     error: "Aucune modification fournie",

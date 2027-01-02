@@ -1,6 +1,12 @@
 import type { ClubLevel } from "../../../domain/club-levels.js";
 import type { ProfileGender } from "../../../domain/profile-gender.js";
 import type { PositionCode } from "../../../domain/profile-positions.js";
+import type {
+  AgeCategory,
+  AvailabilitySlot,
+  Qualification,
+  StaffFunction,
+} from "../../../domain/profile-staff.js";
 import type { ProfileRole } from "../../../domain/roles.js";
 
 /**
@@ -14,6 +20,16 @@ interface SeedCareerEntry {
   from: number;
   /** `null` : le club actuel. */
   to: number | null;
+}
+
+/** Champs d'un entraîneur ou d'un bénévole. */
+export interface SeedStaff {
+  functions: readonly StaffFunction[];
+  /** Obligatoire si et seulement si `functions` contient « autre ». */
+  otherFunctionLabel?: string;
+  ageCategories: readonly AgeCategory[];
+  availabilitySlots: readonly AvailabilitySlot[];
+  qualifications: readonly Qualification[];
 }
 
 export interface SeedProfile {
@@ -33,6 +49,8 @@ export interface SeedProfile {
   about: string | null;
   isAvailable: boolean;
   career: readonly SeedCareerEntry[];
+  /** Absent pour un joueur. */
+  staff?: SeedStaff;
 }
 
 /** Profils fictifs autour de Bordeaux : complets, indisponibles et incomplets. */
@@ -307,6 +325,15 @@ export const SEED_PROFILES: readonly SeedProfile[] = [
     positions: [],
     soughtLevels: ["regionale_1", "regionale_2"],
     about: "Entraîneur diplômé, quinze ans d'expérience en senior et en jeunes.",
+    staff: {
+      functions: ["entraineur_principal", "entraineur_gardiens"],
+      ageCategories: ["u15", "u18", "seniors"],
+      availabilitySlots: ["soirs_semaine", "weekend"],
+      qualifications: [
+        { title: "Diplôme d'entraîneur fédéral", year: 2012 },
+        { title: "Formation entraîneur des gardiens", year: 2018 },
+      ],
+    },
     isAvailable: true,
     career: [
       { club: "Handball Club Garonne", from: 2009, to: 2016 },
@@ -326,6 +353,12 @@ export const SEED_PROFILES: readonly SeedProfile[] = [
     positions: [],
     soughtLevels: ["u13", "u15"],
     about: "Spécialisée dans la formation des jeunes, label école de handball.",
+    staff: {
+      functions: ["entraineur_principal", "entraineur_adjoint"],
+      ageCategories: ["baby_hand", "u9", "u11", "u13"],
+      availabilitySlots: ["mercredi", "weekend"],
+      qualifications: [{ title: "Animateur école de handball", year: 2008 }],
+    },
     isAvailable: true,
     career: [{ club: "Pessac Handball Loisirs", from: 2005, to: null }],
   },
@@ -375,6 +408,13 @@ export const SEED_PROFILES: readonly SeedProfile[] = [
     positions: [],
     soughtLevels: ["loisir", "departementale"],
     about: "Table de marque, buvette et logistique les jours de match.",
+    staff: {
+      functions: ["table_de_marque", "autre"],
+      otherFunctionLabel: "Buvette et logistique",
+      ageCategories: ["seniors"],
+      availabilitySlots: ["weekend"],
+      qualifications: [],
+    },
     isAvailable: true,
     career: [{ club: "Bègles Jeunesse Handball", from: 2008, to: null }],
   },

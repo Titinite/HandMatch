@@ -23,6 +23,11 @@ const ROW = {
   role: "joueur",
   positions: ["gardien"],
   sought_levels: ["regionale_1"],
+  other_function_label: null,
+  functions: [],
+  age_categories: [],
+  availability_slots: [],
+  qualifications: [],
   gender: "masculin",
 };
 
@@ -49,6 +54,11 @@ describe("findPublicProfileBySlug", () => {
       role: "joueur",
       positions: ["gardien"],
       soughtLevels: ["regionale_1"],
+      otherFunctionLabel: null,
+      functions: [],
+      ageCategories: [],
+      availabilitySlots: [],
+      qualifications: [],
       gender: "masculin",
     });
   });

@@ -122,6 +122,8 @@ Index : `status`, `commune_id`.
 
 - `profile_positions` : postes (`gardien`, `ailier_gauche`, `ailier_droit`, `arriere_gauche`, `arriere_droit`, `demi_centre`, `pivot`), clé primaire `(profile_id, position)`.
 - `profile_sought_levels` : niveaux recherchés, mêmes codes que `CLUB_LEVEL_CODES` (un test vérifie la cohérence).
+- `profile_functions`, `profile_age_categories`, `profile_availability_slots` : fonctions, catégories d'âge encadrées et créneaux d'un entraîneur ou d'un bénévole ([ADR-0039](adr/0039-champs-entraineurs-et-benevoles.md)). Clé primaire `(profile_id, code)`, CHECK sur les codes (mêmes listes que `backend/src/domain/profile-staff.ts`), index sur le code pour les filtres. Colonne associée : `profiles.other_function_label` (60 caractères), le libellé de la fonction `autre`.
+- `profile_qualifications` : diplômes déclarés (`title` de 100 caractères, `year` facultative de 1950 à 2100), non vérifiés.
 - `career_entries` : carrière (`club_name`, `start_year`, `end_year`, `NULL` = en cours). `start_year <= end_year` (`career_entries_years_check`).
 - `legal_acceptances` : preuve d'acceptation, clé primaire `(user_id, document, version)`, `document` vaut `cgu` ou `privacy`. Supprimée avec le compte.
 

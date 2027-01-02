@@ -22,6 +22,11 @@ vi.mock("../repositories/commune.repository.js", () => ({
 const COMMUNE_ID = "7f3f6a52-8d7b-4b34-9a3e-3b1d8f6f2a10";
 
 const PROFILE: OwnProfile = {
+  otherFunctionLabel: null,
+  functions: [],
+  ageCategories: [],
+  availabilitySlots: [],
+  qualifications: [],
   id: "p1",
   slug: "karim-4f2a9c",
   firstName: "Karim",
@@ -313,5 +318,216 @@ describe("genre du profil", () => {
     expect(response.status).toBe(400);
     expect(response.body).toMatchObject({ details: [{ field: "gender" }] });
     expect(applyProfilePatch).not.toHaveBeenCalled();
+  });
+});
+
+describe("champs des entraîneurs et des bénévoles", () => {
+  const COACH: OwnProfile = { ...PROFILE, role: "entraineur", positions: [] };
+
+  function detailFields(body: unknown): string[] {
+    return (body as { details: { field: string }[] }).details.map((detail) => detail.field);
+  }
+
+  it("renvoie les champs et la complétion du profil", async () => {
+    const response = await request(createApp())
+      .get("/api/v1/profiles/me")
+      .set("Cookie", await cookie());
+
+    expect(response.body).toMatchObject({
+      profile: {
+        functions: [],
+        otherFunctionLabel: null,
+        ageCategories: [],
+        availabilitySlots: [],
+        qualifications: [],
+        completion: { percent: 80, missing: ["about"] },
+      },
+    });
+  });
+
+  it("enregistre les champs d'un entraîneur", async () => {
+    vi.mocked(findOwnProfile).mockResolvedValue(COACH);
+    const body = {
+      functions: ["entraineur_principal", "arbitre"],
+      ageCategories: ["u13", "u15"],
+      availabilitySlots: ["mercredi", "weekend"],
+      qualifications: [
+        { title: "  Diplôme d'entraîneur  ", year: 2019 },
+        { title: "Juge-arbitre" },
+      ],
+    };
+
+    const response = await patch(body, "entraineur");
+
+    expect(response.status).toBe(200);
+    expect(applyProfilePatch).toHaveBeenCalledWith("u1", {
+      ...body,
+      qualifications: [
+        { title: "Diplôme d'entraîneur", year: 2019 },
+        { title: "Juge-arbitre", year: null },
+      ],
+    });
+  });
+
+  it("enregistre les champs d'un bénévole", async () => {
+    vi.mocked(findOwnProfile).mockResolvedValue({ ...COACH, role: "benevole" });
+
+    const response = await patch({ functions: ["table_de_marque"] }, "benevole");
+
+    expect(response.status).toBe(200);
+    expect(applyProfilePatch).toHaveBeenCalledWith("u1", { functions: ["table_de_marque"] });
+  });
+
+  it.each([
+    ["functions", ["arbitre"]],
+    ["ageCategories", ["u13"]],
+    ["availabilitySlots", ["weekend"]],
+    ["qualifications", [{ title: "Brevet", year: 2020 }]],
+    ["otherFunctionLabel", "Délégué"],
+  ])("refuse %s pour un joueur", async (field, value) => {
+    const response = await patch({ [field]: value });
+
+    expect(response.status).toBe(400);
+    expect(detailFields(response.body)).toEqual([field]);
+    expect(applyProfilePatch).not.toHaveBeenCalled();
+  });
+
+  it("laisse un joueur vider ces champs", async () => {
+    const response = await patch({
+      functions: [],
+      ageCategories: [],
+      availabilitySlots: [],
+      qualifications: [],
+      otherFunctionLabel: null,
+    });
+
+    expect(response.status).toBe(200);
+  });
+
+  it.each([
+    ["une fonction inconnue", { functions: ["libero"] }, "functions"],
+    ["une fonction en double", { functions: ["arbitre", "arbitre"] }, "functions"],
+    ["une catégorie inconnue", { ageCategories: ["u30"] }, "ageCategories"],
+    ["un créneau inconnu", { availabilitySlots: ["lundi"] }, "availabilitySlots"],
+    ["un intitulé vide", { qualifications: [{ title: "  " }] }, "qualifications"],
+    [
+      "un intitulé de 101 caractères",
+      { qualifications: [{ title: "x".repeat(101) }] },
+      "qualifications",
+    ],
+    [
+      "une année avant 1950",
+      { qualifications: [{ title: "Brevet", year: 1949 }] },
+      "qualifications",
+    ],
+    ["une année future", { qualifications: [{ title: "Brevet", year: 2999 }] }, "qualifications"],
+    [
+      "une année décimale",
+      { qualifications: [{ title: "Brevet", year: 2020.5 }] },
+      "qualifications",
+    ],
+    [
+      "plus de 10 qualifications",
+      { qualifications: Array.from({ length: 11 }, (_, i) => ({ title: `Brevet ${String(i)}` })) },
+      "qualifications",
+    ],
+    [
+      "un libellé de 61 caractères",
+      { functions: ["autre"], otherFunctionLabel: "x".repeat(61) },
+      "otherFunctionLabel",
+    ],
+  ])("refuse %s", async (_label, body, field) => {
+    vi.mocked(findOwnProfile).mockResolvedValue(COACH);
+
+    const response = await patch(body, "entraineur");
+
+    expect(response.status).toBe(400);
+    expect(detailFields(response.body)[0]).toMatch(new RegExp(`^${field}`));
+    expect(applyProfilePatch).not.toHaveBeenCalled();
+  });
+
+  it("exige un libellé avec la fonction « autre »", async () => {
+    vi.mocked(findOwnProfile).mockResolvedValue(COACH);
+
+    const missing = await patch({ functions: ["autre"] }, "entraineur");
+    const blank = await patch({ functions: ["autre"], otherFunctionLabel: "   " }, "entraineur");
+
+    expect(missing.status).toBe(400);
+    expect(detailFields(missing.body)).toEqual(["otherFunctionLabel"]);
+    expect(blank.status).toBe(400);
+    expect(applyProfilePatch).not.toHaveBeenCalled();
+  });
+
+  it("accepte « autre » avec un libellé", async () => {
+    vi.mocked(findOwnProfile).mockResolvedValue(COACH);
+
+    const response = await patch(
+      { functions: ["autre"], otherFunctionLabel: "Délégué de match" },
+      "entraineur",
+    );
+
+    expect(response.status).toBe(200);
+    expect(applyProfilePatch).toHaveBeenCalledWith("u1", {
+      functions: ["autre"],
+      otherFunctionLabel: "Délégué de match",
+    });
+  });
+
+  it("refuse un libellé sans la fonction « autre »", async () => {
+    vi.mocked(findOwnProfile).mockResolvedValue(COACH);
+
+    const response = await patch(
+      { functions: ["arbitre"], otherFunctionLabel: "Délégué de match" },
+      "entraineur",
+    );
+
+    expect(response.status).toBe(400);
+    expect(detailFields(response.body)).toEqual(["otherFunctionLabel"]);
+  });
+
+  it("efface le libellé quand « autre » est retiré", async () => {
+    vi.mocked(findOwnProfile).mockResolvedValue({
+      ...COACH,
+      functions: ["autre"],
+      otherFunctionLabel: "Délégué de match",
+    });
+
+    const response = await patch({ functions: ["arbitre"] }, "entraineur");
+
+    expect(response.status).toBe(200);
+    expect(applyProfilePatch).toHaveBeenCalledWith("u1", {
+      functions: ["arbitre"],
+      otherFunctionLabel: null,
+    });
+  });
+
+  it("garde le libellé quand « autre » reste coché", async () => {
+    vi.mocked(findOwnProfile).mockResolvedValue({
+      ...COACH,
+      functions: ["autre"],
+      otherFunctionLabel: "Délégué de match",
+    });
+
+    const response = await patch({ ageCategories: ["u11"] }, "entraineur");
+
+    expect(response.status).toBe(200);
+    expect(applyProfilePatch).toHaveBeenCalledWith("u1", { ageCategories: ["u11"] });
+  });
+
+  it("calcule la complétion d'un entraîneur sur ses propres champs", async () => {
+    vi.mocked(findOwnProfile).mockResolvedValue({
+      ...COACH,
+      about: "Coach",
+      functions: ["arbitre"],
+      ageCategories: ["u13"],
+      availabilitySlots: ["weekend"],
+      qualifications: [{ title: "Brevet", year: 2020 }],
+    });
+
+    const response = await request(createApp())
+      .get("/api/v1/profiles/me")
+      .set("Cookie", await cookie("entraineur"));
+
+    expect(response.body).toMatchObject({ profile: { completion: { percent: 100, missing: [] } } });
   });
 });

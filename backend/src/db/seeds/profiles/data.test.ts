@@ -4,6 +4,13 @@ import { getAgeStatus, isPlausibleBirthDate } from "../../../domain/age.js";
 import { CLUB_LEVEL_CODES } from "../../../domain/club-levels.js";
 import { normalizeFrenchMobile } from "../../../domain/phone.js";
 import { PROFILE_GENDER_CODES } from "../../../domain/profile-gender.js";
+import {
+  AGE_CATEGORY_CODES,
+  AVAILABILITY_SLOT_CODES,
+  OTHER_FUNCTION,
+  QUALIFICATIONS_MAX,
+  STAFF_FUNCTION_CODES,
+} from "../../../domain/profile-staff.js";
 import { POSITION_CODES } from "../../../domain/profile-positions.js";
 import { buildProfileSlug } from "../../../domain/profile-slug.js";
 import { FAKE_PHONE_PREFIX, SEED_PROFILES } from "./data.js";
@@ -114,5 +121,47 @@ describe("SEED_PROFILES : genre", () => {
     const genders = new Set(SEED_PROFILES.map((profile) => profile.gender));
 
     expect([...genders].sort()).toEqual([...PROFILE_GENDER_CODES].sort());
+  });
+});
+
+describe("SEED_PROFILES : champs d'encadrement", () => {
+  it("réserve ces champs aux entraîneurs et aux bénévoles", () => {
+    for (const profile of SEED_PROFILES.filter((candidate) => candidate.role === "joueur")) {
+      expect(profile.staff).toBeUndefined();
+    }
+    expect(SEED_PROFILES.some((profile) => profile.staff !== undefined)).toBe(true);
+  });
+
+  it("respecte les listes et les limites de la base", () => {
+    for (const { staff } of SEED_PROFILES) {
+      if (!staff) {
+        continue;
+      }
+      for (const [values, codes] of [
+        [staff.functions, STAFF_FUNCTION_CODES],
+        [staff.ageCategories, AGE_CATEGORY_CODES],
+        [staff.availabilitySlots, AVAILABILITY_SLOT_CODES],
+      ] as const) {
+        expect(new Set(values).size).toBe(values.length);
+        for (const value of values) {
+          expect<readonly string[]>(codes).toContain(value);
+        }
+      }
+      expect(staff.qualifications.length).toBeLessThanOrEqual(QUALIFICATIONS_MAX);
+      for (const qualification of staff.qualifications) {
+        expect(qualification.title.length).toBeGreaterThan(0);
+        expect(qualification.title.length).toBeLessThanOrEqual(100);
+      }
+    }
+  });
+
+  it("donne un libellé si, et seulement si, la fonction « autre » est choisie", () => {
+    for (const { staff } of SEED_PROFILES) {
+      if (staff) {
+        expect(staff.otherFunctionLabel !== undefined).toBe(
+          staff.functions.includes(OTHER_FUNCTION),
+        );
+      }
+    }
   });
 });
