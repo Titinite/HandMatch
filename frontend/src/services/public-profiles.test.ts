@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "@/services/api";
 import type { PublicProfile } from "@/types/public-profile";
 
-import { getPublicProfile } from "./public-profiles";
+import { getPublicProfile, listPublicProfiles } from "./public-profiles";
 
 vi.mock("@/services/api", () => ({ api: { get: vi.fn() } }));
 
@@ -46,5 +46,36 @@ describe("getPublicProfile", () => {
     await getPublicProfile("a/b?c");
 
     expect(api.get).toHaveBeenCalledWith("/profiles/a%2Fb%3Fc", undefined);
+  });
+});
+
+describe("listPublicProfiles", () => {
+  const list = {
+    profiles: [],
+    pagination: { page: 1, pageSize: 12, total: 0, totalPages: 0 },
+  };
+
+  it("n'envoie que la page quand aucun filtre n'est renseigné", async () => {
+    vi.mocked(api.get).mockResolvedValue(list);
+    const controller = new AbortController();
+
+    const result = await listPublicProfiles(
+      { page: 1, role: "", availableOnly: false },
+      controller.signal,
+    );
+
+    expect(api.get).toHaveBeenCalledWith("/profiles?page=1", controller.signal);
+    expect(result).toEqual(list);
+  });
+
+  it("envoie le type, la disponibilité et la page", async () => {
+    vi.mocked(api.get).mockResolvedValue(list);
+
+    await listPublicProfiles({ page: 3, role: "entraineur", availableOnly: true });
+
+    expect(api.get).toHaveBeenCalledWith(
+      "/profiles?page=3&role=entraineur&available=true",
+      undefined,
+    );
   });
 });

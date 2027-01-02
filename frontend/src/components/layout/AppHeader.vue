@@ -30,6 +30,9 @@
           </li>
           <template v-if="isLoaded">
             <template v-if="user">
+              <li v-if="canBrowseProfiles">
+                <RouterLink to="/profils" class="header__link">Profils</RouterLink>
+              </li>
               <li v-if="user.role === 'admin'">
                 <RouterLink to="/admin/clubs" class="header__link">Administration</RouterLink>
               </li>
@@ -78,6 +81,10 @@ const { isMobileNavOpen } = storeToRefs(ui);
 const { user, isLoaded } = storeToRefs(auth);
 const hasProfile = computed(
   () => user.value !== null && (PROFILE_ROLES as readonly string[]).includes(user.value.role),
+);
+
+const canBrowseProfiles = computed(
+  () => user.value !== null && (user.value.role === "club" || user.value.role === "admin"),
 );
 
 const links = [

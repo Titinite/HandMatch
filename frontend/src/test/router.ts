@@ -17,6 +17,7 @@ export function createTestRouter() {
       { path: "/club/profil", name: "club-profile", component: page },
       { path: "/clubs", name: "club-list", component: page },
       { path: "/clubs/:slug", name: "club-public", component: page },
+      { path: "/profils", name: "profile-list", component: page },
       { path: "/profils/:slug", name: "profile-public", component: page },
       { path: "/admin/clubs", name: "admin-clubs", component: page },
       { path: "/admin/clubs/:id", name: "admin-club-detail", component: page },
