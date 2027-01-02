@@ -56,6 +56,11 @@ describe("findOwnProfile", () => {
           role: "joueur",
           positions: ["gardien"],
           sought_levels: ["u18"],
+          other_function_label: null,
+          functions: [],
+          age_categories: [],
+          availability_slots: [],
+          qualifications: [],
           gender: "feminin",
         },
       ],
@@ -77,6 +82,11 @@ describe("findOwnProfile", () => {
       role: "joueur",
       positions: ["gardien"],
       soughtLevels: ["u18"],
+      otherFunctionLabel: null,
+      functions: [],
+      ageCategories: [],
+      availabilitySlots: [],
+      qualifications: [],
       gender: "feminin",
     });
     expect(mocks.query).toHaveBeenCalledWith(expect.stringContaining("WHERE p.user_id = $1"), [
@@ -184,5 +194,45 @@ describe("applyProfilePatch", () => {
     expect(statements()).toContain("ROLLBACK");
     expect(statements()).not.toContain("COMMIT");
     expect(mocks.release).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("applyProfilePatch : champs entraîneurs et bénévoles", () => {
+  it("remplace les listes et les qualifications fournies, et met à jour le libellé", async () => {
+    profileExists(true);
+
+    await applyProfilePatch("u1", {
+      otherFunctionLabel: null,
+      functions: ["arbitre"],
+      ageCategories: ["u13"],
+      availabilitySlots: ["mercredi"],
+      qualifications: [
+        { title: "Juge-arbitre", year: 2020 },
+        { title: "Brevet fédéral", year: null },
+      ],
+    });
+
+    const sql = statements();
+    expect(sql).toContain("DELETE FROM profile_functions WHERE profile_id = $1");
+    expect(sql).toContain("DELETE FROM profile_age_categories WHERE profile_id = $1");
+    expect(sql).toContain("DELETE FROM profile_availability_slots WHERE profile_id = $1");
+    expect(sql).toContain("DELETE FROM profile_qualifications WHERE profile_id = $1");
+    expect(callMatching("other_function_label = $1")?.[1]).toEqual([null, "p1"]);
+    expect(callMatching("INSERT INTO profile_qualifications")?.[1]).toEqual([
+      "p1",
+      ["Juge-arbitre", "Brevet fédéral"],
+      [2020, null],
+    ]);
+    expect(sql.at(-1)).toBe("COMMIT");
+  });
+
+  it("vide une liste sans rien insérer", async () => {
+    profileExists(true);
+
+    await applyProfilePatch("u1", { qualifications: [], functions: [] });
+
+    expect(callMatching("INSERT INTO profile_qualifications")).toBeUndefined();
+    expect(callMatching("INSERT INTO profile_functions")).toBeUndefined();
+    expect(statements()).toContain("DELETE FROM profile_qualifications WHERE profile_id = $1");
   });
 });

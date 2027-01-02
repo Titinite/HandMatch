@@ -17,6 +17,11 @@ vi.mock("../repositories/career.repository.js", () => ({ listCareerEntries: vi.f
 vi.mock("../repositories/own-club.repository.js", () => ({ findClubAccessByUserId: vi.fn() }));
 
 const RECORD: PublicProfileRecord = {
+  otherFunctionLabel: null,
+  functions: [],
+  ageCategories: [],
+  availabilitySlots: [],
+  qualifications: [],
   userId: "u2",
   slug: "karim-000001",
   firstName: "Karim",
@@ -211,6 +216,11 @@ describe("GET /api/v1/profiles/:slug : contenu", () => {
         soughtLevels: ["regionale_1"],
         isAvailable: true,
         about: "Gardien depuis douze ans.",
+        otherFunctionLabel: null,
+        functions: [],
+        ageCategories: [],
+        availabilitySlots: [],
+        qualifications: [],
         photoUrl: null,
         phoneMasked: "06 •• •• •• 01",
         career: [
@@ -278,5 +288,39 @@ describe("GET /api/v1/profiles/:slug : genre", () => {
     const response = await get("karim-000001", "joueur");
 
     expect(response.body).toMatchObject({ profile: { gender: "non_precise" } });
+  });
+});
+
+describe("GET /api/v1/profiles/:slug : champs d'encadrement", () => {
+  it("renvoie les fonctions, catégories, créneaux et qualifications d'un entraîneur", async () => {
+    vi.mocked(findPublicProfileBySlug).mockResolvedValue({
+      ...RECORD,
+      role: "entraineur",
+      positions: [],
+      otherFunctionLabel: "Délégué de match",
+      functions: ["entraineur_principal", "autre"],
+      ageCategories: ["u13", "u15"],
+      availabilitySlots: ["mercredi"],
+      qualifications: [
+        { title: "Diplôme d'entraîneur", year: 2019 },
+        { title: "Brevet", year: null },
+      ],
+    });
+
+    const response = await get();
+
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({
+      profile: {
+        otherFunctionLabel: "Délégué de match",
+        functions: ["entraineur_principal", "autre"],
+        ageCategories: ["u13", "u15"],
+        availabilitySlots: ["mercredi"],
+        qualifications: [
+          { title: "Diplôme d'entraîneur", year: 2019 },
+          { title: "Brevet", year: null },
+        ],
+      },
+    });
   });
 });

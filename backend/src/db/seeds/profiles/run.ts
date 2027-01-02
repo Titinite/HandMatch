@@ -11,7 +11,7 @@ import {
   findCommune,
   SEED_PASSWORD,
 } from "../shared.js";
-import type { SeedProfile } from "./data.js";
+import type { SeedProfile, SeedStaff } from "./data.js";
 import { SEED_PROFILES } from "./data.js";
 
 /** Suffixe stable (« 000001 ») : les URLs des profils de test sont les mêmes après chaque reset. */
@@ -82,6 +82,10 @@ async function seedProfile(
       );
     }
 
+    if (profile.staff) {
+      await seedStaff(client, profileId, profile.staff);
+    }
+
     // Comme à l'inscription réelle : pas de profil actif sans acceptation enregistrée.
     await client.query(
       `INSERT INTO legal_acceptances (user_id, document, version)
@@ -100,6 +104,35 @@ async function seedProfile(
   } catch (error) {
     await client.query("ROLLBACK").catch(() => undefined);
     throw error;
+  }
+}
+
+/** Listes, libellé et qualifications d'un entraîneur ou d'un bénévole. */
+async function seedStaff(client: pg.Client, profileId: string, staff: SeedStaff): Promise<void> {
+  const lists = [
+    { table: "profile_functions", column: "function_code", values: staff.functions },
+    { table: "profile_age_categories", column: "category", values: staff.ageCategories },
+    { table: "profile_availability_slots", column: "slot", values: staff.availabilitySlots },
+  ] as const;
+  for (const { table, column, values } of lists) {
+    if (values.length > 0) {
+      await client.query(
+        `INSERT INTO ${table} (profile_id, ${column}) SELECT $1, unnest($2::text[])`,
+        [profileId, values],
+      );
+    }
+  }
+  if (staff.otherFunctionLabel !== undefined) {
+    await client.query("UPDATE profiles SET other_function_label = $2 WHERE id = $1", [
+      profileId,
+      staff.otherFunctionLabel,
+    ]);
+  }
+  for (const qualification of staff.qualifications) {
+    await client.query(
+      "INSERT INTO profile_qualifications (profile_id, title, year) VALUES ($1, $2, $3)",
+      [profileId, qualification.title, qualification.year],
+    );
   }
 }
 

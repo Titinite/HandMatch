@@ -3,6 +3,8 @@ import type { ClubLevel } from "../domain/club-levels.js";
 import type { ProfileGender } from "../domain/profile-gender.js";
 import type { PositionCode } from "../domain/profile-positions.js";
 import type { ProfileRole } from "../domain/roles.js";
+import type { StaffFields, StaffFieldsRow } from "./profile-staff-fields.js";
+import { STAFF_FIELDS_SQL, toStaffFields } from "./profile-staff-fields.js";
 import type { ProfileStatus } from "./profile.repository.js";
 
 /**
@@ -10,7 +12,7 @@ import type { ProfileStatus } from "./profile.repository.js";
  * coordonnées ne sont volontairement pas lus. `userId`, `status` et `dateOfBirth` servent
  * aux décisions d'accès du service et ne sortent pas tels quels.
  */
-export interface PublicProfileRecord {
+export interface PublicProfileRecord extends StaffFields {
   userId: string;
   slug: string;
   firstName: string;
@@ -31,7 +33,7 @@ export interface PublicProfileRecord {
   soughtLevels: ClubLevel[];
 }
 
-interface Row {
+interface Row extends StaffFieldsRow {
   user_id: string;
   slug: string;
   first_name: string;
@@ -65,6 +67,7 @@ export async function findPublicProfileBySlug(
                  THEN haversine_km(vc.latitude, vc.longitude, c.latitude, c.longitude)
             END AS distance_km,
             p.mobility_km, p.about, p.is_available, p.status, u.role,
+            ${STAFF_FIELDS_SQL},
             COALESCE((SELECT array_agg(pp.position ORDER BY pp.position)
                       FROM profile_positions pp WHERE pp.profile_id = p.id), '{}') AS positions,
             COALESCE((SELECT array_agg(sl.level ORDER BY sl.level)
@@ -97,5 +100,6 @@ export async function findPublicProfileBySlug(
     role: row.role,
     positions: row.positions,
     soughtLevels: row.sought_levels,
+    ...toStaffFields(row),
   };
 }

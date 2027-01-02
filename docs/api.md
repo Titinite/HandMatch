@@ -76,17 +76,18 @@ Route publique ([ADR-0033](adr/0033-fiche-publique-d-un-club.md)). Seul un club 
 
 Réservé aux rôles `joueur`, `entraineur` et `benevole` ([ADR-0031](adr/0031-modification-de-son-profil.md)).
 
-| Méthode | Route          | Corps                                                                                                                                           | Réponse           |
-| ------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
-| GET     | `/profiles/me` | -                                                                                                                                               | 200 `{ profile }` |
-| PATCH   | `/profiles/me` | un ou plusieurs de : `firstName`, `lastName`, `gender`, `phone`, `communeId`, `mobilityKm`, `positions`, `soughtLevels`, `about`, `isAvailable` | 200 `{ profile }` |
+| Méthode | Route          | Corps                                                                                                                                                                                                                                      | Réponse           |
+| ------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------- |
+| GET     | `/profiles/me` | -                                                                                                                                                                                                                                          | 200 `{ profile }` |
+| PATCH   | `/profiles/me` | un ou plusieurs de : `firstName`, `lastName`, `gender`, `phone`, `communeId`, `mobilityKm`, `positions`, `soughtLevels`, `about`, `isAvailable`, `functions`, `otherFunctionLabel`, `ageCategories`, `availabilitySlots`, `qualifications` | 200 `{ profile }` |
 
 - Le profil est toujours celui de la session : aucun identifiant n'est accepté. `id`, `userId`, `slug`, `status`, `role`, `dateOfBirth` et `age` envoyés sont ignorés. Un corps sans champ modifiable est refusé (400).
 - `phone` : mobile français (06 ou 07, avec ou sans espaces, `+33` accepté), renvoyé au format `+33612345678` ; `""` ou `null` l'efface.
 - `communeId` : identifiant d'une commune du référentiel (voir `/communes`) ; `city` en est la lecture seule.
 - `mobilityKm` : entier de 0 à 200. `about` : 2000 caractères au plus, vide devient `null`.
 - `positions` (`gardien`, `ailier_gauche`, `ailier_droit`, `arriere_gauche`, `arriere_droit`, `demi_centre`, `pivot`) : joueurs uniquement, 400 sur `positions` pour les autres rôles. `soughtLevels` : niveaux de club (voir `GET /clubs/levels`). Les deux listes envoyées remplacent les existantes.
-- `profile` = `{ id, slug, firstName, lastName, gender, age, role, status, phone, communeId, city, mobilityKm, positions, soughtLevels, about, isAvailable }`. L'âge est calculé ; la date de naissance n'est jamais renvoyée ni modifiable.
+- Champs des entraîneurs et bénévoles (400 sur le champ pour un joueur, qui peut seulement les vider) : `functions` (`entraineur_principal`, `entraineur_adjoint`, `entraineur_gardiens`, `preparateur_physique`, `arbitre`, `dirigeant`, `table_de_marque`, `soigneur`, `accompagnateur`, `autre`), `ageCategories` (`baby_hand`, `u9`, `u11`, `u13`, `u15`, `u18`, `seniors`), `availabilitySlots` (`soirs_semaine`, `mercredi`, `weekend`), `qualifications` (`[{ title, year }]`, 10 au maximum, titre de 100 caractères, année facultative de 1950 à l'année en cours). Chaque liste envoyée remplace la liste existante. `otherFunctionLabel` (60 caractères) est obligatoire avec la fonction `autre`, refusé sans elle, et effacé quand `autre` est retiré.
+- `profile` = `{ id, slug, firstName, lastName, gender, age, role, status, phone, communeId, city, mobilityKm, positions, soughtLevels, functions, otherFunctionLabel, ageCategories, availabilitySlots, qualifications, about, isAvailable, completion }`. `completion` = `{ percent, missing }` : pourcentage de champs attendus renseignés pour le rôle, et codes des champs manquants. L'âge est calculé ; la date de naissance n'est jamais renvoyée ni modifiable.
 - 404 `PROFILE_NOT_FOUND` si le compte n'a pas de profil.
 
 ### Sa carrière
@@ -122,7 +123,7 @@ Réservée aux comptes connectés ([ADR-0036](adr/0036-fiche-d-un-profil-vue-clu
 | Parent                              | 403                                                                   |
 
 - Profil inexistant, désactivé, en attente de consentement, supprimé ou **mineur** : même 404 `PROFILE_NOT_FOUND`.
-- `profile` = `{ slug, firstName, role, gender, age, dateOfBirth, city, distanceKm, mobilityKm, positions, soughtLevels, isAvailable, about, photoUrl, phoneMasked, career }`. `career` : `[{ clubName, startYear, endYear }]`, du plus récent au plus ancien.
+- `profile` = `{ slug, firstName, role, gender, age, dateOfBirth, city, distanceKm, mobilityKm, positions, soughtLevels, functions, otherFunctionLabel, ageCategories, availabilitySlots, qualifications, isAvailable, about, photoUrl, phoneMasked, career }`. `career` : `[{ clubName, startYear, endYear }]`, du plus récent au plus ancien.
 - `distanceKm` : distance entre la commune du club qui consulte et celle du profil, arrondie au km ; `null` pour un administrateur, un propriétaire ou si une commune manque. `phoneMasked` : « 06 •• •• •• 42 ». `photoUrl` vaut `null` tant que le téléversement n'existe pas.
 - Jamais renvoyés : nom de famille, email, téléphone complet, identifiants internes, coordonnées.
 

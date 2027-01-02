@@ -8,10 +8,11 @@ import type { ProfileRole, Role } from "../domain/roles.js";
 import { PROFILE_ROLES } from "../domain/roles.js";
 import { listCareerEntries } from "../repositories/career.repository.js";
 import { findPublicProfileBySlug } from "../repositories/public-profile.repository.js";
+import type { StaffFields } from "../repositories/profile-staff-fields.js";
 import { AppError } from "../utils/app-error.js";
 import { assertVerifiedClub } from "./club-access.service.js";
 
-export interface PublicProfile {
+export interface PublicProfile extends StaffFields {
   slug: string;
   firstName: string;
   role: ProfileRole;
@@ -93,5 +94,10 @@ export async function getPublicProfile(
     photoUrl: null,
     phoneMasked: record.phone === null ? null : maskFrenchMobile(record.phone),
     career: career.map(({ clubName, startYear, endYear }) => ({ clubName, startYear, endYear })),
+    otherFunctionLabel: record.otherFunctionLabel,
+    functions: record.functions,
+    ageCategories: record.ageCategories,
+    availabilitySlots: record.availabilitySlots,
+    qualifications: record.qualifications,
   };
 }
