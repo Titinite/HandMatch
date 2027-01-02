@@ -26,6 +26,7 @@ const PROFILE: OwnProfile = {
   slug: "karim-4f2a9c",
   firstName: "Karim",
   lastName: "Benali",
+  gender: "masculin",
   dateOfBirth: "1990-05-14",
   phone: "+33612345678",
   communeId: COMMUNE_ID,
@@ -287,5 +288,30 @@ describe("PATCH /api/v1/profiles/me", () => {
 
     expect(response.status).toBe(404);
     expect((response.body as { code: string }).code).toBe("PROFILE_NOT_FOUND");
+  });
+});
+
+describe("genre du profil", () => {
+  it("est renvoyé au propriétaire", async () => {
+    const response = await request(createApp())
+      .get("/api/v1/profiles/me")
+      .set("Cookie", await cookie());
+
+    expect(response.body).toMatchObject({ profile: { gender: "masculin" } });
+  });
+
+  it("se modifie avec une valeur de la liste", async () => {
+    const response = await patch({ gender: "feminin" });
+
+    expect(response.status).toBe(200);
+    expect(applyProfilePatch).toHaveBeenCalledWith("u1", { gender: "feminin" });
+  });
+
+  it.each(["mixte", "autre", 1, null])("refuse le genre %j", async (gender) => {
+    const response = await patch({ gender });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toMatchObject({ details: [{ field: "gender" }] });
+    expect(applyProfilePatch).not.toHaveBeenCalled();
   });
 });

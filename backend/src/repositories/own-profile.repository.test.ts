@@ -56,6 +56,7 @@ describe("findOwnProfile", () => {
           role: "joueur",
           positions: ["gardien"],
           sought_levels: ["u18"],
+          gender: "feminin",
         },
       ],
     });
@@ -76,6 +77,7 @@ describe("findOwnProfile", () => {
       role: "joueur",
       positions: ["gardien"],
       soughtLevels: ["u18"],
+      gender: "feminin",
     });
     expect(mocks.query).toHaveBeenCalledWith(expect.stringContaining("WHERE p.user_id = $1"), [
       "u1",

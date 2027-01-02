@@ -2,6 +2,7 @@ import { getAgeStatus } from "../domain/age.js";
 import type { ClubLevel } from "../domain/club-levels.js";
 import { roundDistanceKm } from "../domain/geo.js";
 import { maskFrenchMobile } from "../domain/phone.js";
+import type { ProfileGender } from "../domain/profile-gender.js";
 import type { PositionCode } from "../domain/profile-positions.js";
 import type { ProfileRole, Role } from "../domain/roles.js";
 import { PROFILE_ROLES } from "../domain/roles.js";
@@ -14,6 +15,8 @@ export interface PublicProfile {
   slug: string;
   firstName: string;
   role: ProfileRole;
+  /** Visible des clubs vérifiés, des administrateurs et du propriétaire ; absent des listes. */
+  gender: ProfileGender;
   age: number;
   dateOfBirth: string;
   city: string | null;
@@ -77,6 +80,7 @@ export async function getPublicProfile(
     slug: record.slug,
     firstName: record.firstName,
     role: record.role,
+    gender: record.gender,
     age,
     dateOfBirth: record.dateOfBirth,
     city: record.city,

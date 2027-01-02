@@ -55,3 +55,4 @@ Un ADR n'est **jamais réécrit**. Pour changer de décision, on écrit un nouve
 | [0035](0035-historique-de-carriere.md)                       | Historique de carrière                                            | Acceptée |
 | [0036](0036-fiche-d-un-profil-vue-club.md)                   | Fiche d'un profil (vue club)                                      | Acceptée |
 | [0037](0037-liste-des-profils-vue-club.md)                   | Liste des profils (vue club)                                      | Acceptée |
+| [0038](0038-genre-des-profils.md)                            | Genre des profils                                                 | Acceptée |

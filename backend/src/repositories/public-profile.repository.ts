@@ -1,5 +1,6 @@
 import { pool } from "../db/pool.js";
 import type { ClubLevel } from "../domain/club-levels.js";
+import type { ProfileGender } from "../domain/profile-gender.js";
 import type { PositionCode } from "../domain/profile-positions.js";
 import type { ProfileRole } from "../domain/roles.js";
 import type { ProfileStatus } from "./profile.repository.js";
@@ -13,6 +14,7 @@ export interface PublicProfileRecord {
   userId: string;
   slug: string;
   firstName: string;
+  gender: ProfileGender;
   /** AAAA-MM-JJ. */
   dateOfBirth: string;
   /** Format stocké (« +33612345678 ») : à masquer avant affichage. */
@@ -33,6 +35,7 @@ interface Row {
   user_id: string;
   slug: string;
   first_name: string;
+  gender: ProfileGender;
   date_of_birth: string;
   phone: string | null;
   city: string | null;
@@ -55,7 +58,7 @@ export async function findPublicProfileBySlug(
   viewerUserId: string,
 ): Promise<PublicProfileRecord | null> {
   const { rows } = await pool.query<Row>(
-    `SELECT p.user_id, p.slug, p.first_name,
+    `SELECT p.user_id, p.slug, p.first_name, p.gender,
             to_char(p.date_of_birth, 'YYYY-MM-DD') AS date_of_birth,
             p.phone, c.name AS city,
             CASE WHEN vc.id IS NOT NULL AND c.id IS NOT NULL
@@ -82,6 +85,7 @@ export async function findPublicProfileBySlug(
     userId: row.user_id,
     slug: row.slug,
     firstName: row.first_name,
+    gender: row.gender,
     dateOfBirth: row.date_of_birth,
     phone: row.phone,
     city: row.city,

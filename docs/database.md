@@ -100,20 +100,21 @@ Profils des joueurs, entraîneurs et bénévoles ([ADR-0023](adr/0023-modele-de-
 
 ### `profiles`
 
-| Colonne                   | Type          | Notes                                                                                                   |
-| ------------------------- | ------------- | ------------------------------------------------------------------------------------------------------- |
-| `user_id`                 | `uuid`        | Unique, cascade. Le profil existe pour les rôles `joueur`, `entraineur`, `benevole` (règle applicative) |
-| `first_name`, `last_name` | `text`        | Non vides. Le nom de famille n'est jamais montré aux autres utilisateurs                                |
-| `date_of_birth`           | `date`        | Dans le passé. Sa visibilité dépend de l'âge (epic protection des mineurs)                              |
-| `phone`                   | `text`        | Optionnel                                                                                               |
-| `commune_id`              | `uuid`        | Sans clé étrangère jusqu'au référentiel des communes (HM-37)                                            |
-| `mobility_km`             | `integer`     | 0 à 200, 20 par défaut                                                                                  |
-| `about`                   | `text`        | 2 000 caractères maximum                                                                                |
-| `is_available`            | `boolean`     | `false` par défaut                                                                                      |
-| `photo_path`              | `text`        | Optionnel                                                                                               |
-| `slug`                    | `text`        | Unique, minuscules, chiffres et tirets ; construit sur le prénom, jamais le nom de famille              |
-| `status`                  | `text`        | `actif` (défaut), `en_attente_consentement`, `desactive`, `suppression_demandee`                        |
-| `deletion_requested_at`   | `timestamptz` | Date de la demande de suppression                                                                       |
+| Colonne                   | Type          | Notes                                                                                                                            |
+| ------------------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `user_id`                 | `uuid`        | Unique, cascade. Le profil existe pour les rôles `joueur`, `entraineur`, `benevole` (règle applicative)                          |
+| `first_name`, `last_name` | `text`        | Non vides. Le nom de famille n'est jamais montré aux autres utilisateurs                                                         |
+| `date_of_birth`           | `date`        | Dans le passé. Sa visibilité dépend de l'âge (epic protection des mineurs)                                                       |
+| `phone`                   | `text`        | Optionnel                                                                                                                        |
+| `commune_id`              | `uuid`        | Sans clé étrangère jusqu'au référentiel des communes (HM-37)                                                                     |
+| `gender`                  | `text`        | `masculin`, `feminin`, `non_precise` (défaut) ; `profiles_gender_check`. Montré aux clubs vérifiés sur la fiche, jamais en liste |
+| `mobility_km`             | `integer`     | 0 à 200, 20 par défaut                                                                                                           |
+| `about`                   | `text`        | 2 000 caractères maximum                                                                                                         |
+| `is_available`            | `boolean`     | `false` par défaut                                                                                                               |
+| `photo_path`              | `text`        | Optionnel                                                                                                                        |
+| `slug`                    | `text`        | Unique, minuscules, chiffres et tirets ; construit sur le prénom, jamais le nom de famille                                       |
+| `status`                  | `text`        | `actif` (défaut), `en_attente_consentement`, `desactive`, `suppression_demandee`                                                 |
+| `deletion_requested_at`   | `timestamptz` | Date de la demande de suppression                                                                                                |
 
 Index : `status`, `commune_id`.
 

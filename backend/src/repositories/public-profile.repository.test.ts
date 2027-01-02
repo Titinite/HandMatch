@@ -23,6 +23,7 @@ const ROW = {
   role: "joueur",
   positions: ["gardien"],
   sought_levels: ["regionale_1"],
+  gender: "masculin",
 };
 
 beforeEach(() => {
@@ -48,6 +49,7 @@ describe("findPublicProfileBySlug", () => {
       role: "joueur",
       positions: ["gardien"],
       soughtLevels: ["regionale_1"],
+      gender: "masculin",
     });
   });
 

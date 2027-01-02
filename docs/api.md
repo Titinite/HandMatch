@@ -61,11 +61,12 @@ Route publique ([ADR-0033](adr/0033-fiche-publique-d-un-club.md)). Seul un club 
 
 ## Profils
 
-| Méthode | Route                | Corps                                                                                       | Réponse                          |
-| ------- | -------------------- | ------------------------------------------------------------------------------------------- | -------------------------------- |
-| POST    | `/profiles/register` | `{ firstName, lastName, dateOfBirth, role, email, password, acceptedCgu, acceptedPrivacy }` | 201 `{ user, profile }` + cookie |
+| Méthode | Route                | Corps                                                                                               | Réponse                          |
+| ------- | -------------------- | --------------------------------------------------------------------------------------------------- | -------------------------------- |
+| POST    | `/profiles/register` | `{ firstName, lastName, dateOfBirth, gender, role, email, password, acceptedCgu, acceptedPrivacy }` | 201 `{ user, profile }` + cookie |
 
 - `role` : `joueur`, `entraineur` ou `benevole`. `dateOfBirth` : `AAAA-MM-JJ`, dans le passé, 100 ans au plus. `acceptedCgu` et `acceptedPrivacy` doivent valoir exactement `true`.
+- `gender` : `masculin`, `feminin` ou `non_precise`, **obligatoire** (400 `VALIDATION_ERROR` sur le champ `gender` s''il manque ou s''il est inconnu). « Mixte » n''existe que pour les équipes ([ADR-0038](adr/0038-genre-des-profils.md)).
 - Le compte, le profil (statut `actif`) et les deux acceptations légales sont créés dans une seule transaction ([ADR-0029](adr/0029-inscription-des-profils-majeurs.md)). La version acceptée est celle du serveur, jamais celle du client.
 - Un mineur (moins de 18 ans) est refusé : 400 `VALIDATION_ERROR` sur le champ `dateOfBirth`, aucun compte créé. Email déjà utilisé : 409 `EMAIL_ALREADY_USED`.
 - `profile` = `{ id, slug, firstName, status }`. Le slug (« karim-4f2a9c ») ne contient jamais le nom de famille. Les champs `status`, `slug` et `id` envoyés par le client sont ignorés.
@@ -75,17 +76,17 @@ Route publique ([ADR-0033](adr/0033-fiche-publique-d-un-club.md)). Seul un club 
 
 Réservé aux rôles `joueur`, `entraineur` et `benevole` ([ADR-0031](adr/0031-modification-de-son-profil.md)).
 
-| Méthode | Route          | Corps                                                                                                                                 | Réponse           |
-| ------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
-| GET     | `/profiles/me` | -                                                                                                                                     | 200 `{ profile }` |
-| PATCH   | `/profiles/me` | un ou plusieurs de : `firstName`, `lastName`, `phone`, `communeId`, `mobilityKm`, `positions`, `soughtLevels`, `about`, `isAvailable` | 200 `{ profile }` |
+| Méthode | Route          | Corps                                                                                                                                           | Réponse           |
+| ------- | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| GET     | `/profiles/me` | -                                                                                                                                               | 200 `{ profile }` |
+| PATCH   | `/profiles/me` | un ou plusieurs de : `firstName`, `lastName`, `gender`, `phone`, `communeId`, `mobilityKm`, `positions`, `soughtLevels`, `about`, `isAvailable` | 200 `{ profile }` |
 
 - Le profil est toujours celui de la session : aucun identifiant n'est accepté. `id`, `userId`, `slug`, `status`, `role`, `dateOfBirth` et `age` envoyés sont ignorés. Un corps sans champ modifiable est refusé (400).
 - `phone` : mobile français (06 ou 07, avec ou sans espaces, `+33` accepté), renvoyé au format `+33612345678` ; `""` ou `null` l'efface.
 - `communeId` : identifiant d'une commune du référentiel (voir `/communes`) ; `city` en est la lecture seule.
 - `mobilityKm` : entier de 0 à 200. `about` : 2000 caractères au plus, vide devient `null`.
 - `positions` (`gardien`, `ailier_gauche`, `ailier_droit`, `arriere_gauche`, `arriere_droit`, `demi_centre`, `pivot`) : joueurs uniquement, 400 sur `positions` pour les autres rôles. `soughtLevels` : niveaux de club (voir `GET /clubs/levels`). Les deux listes envoyées remplacent les existantes.
-- `profile` = `{ id, slug, firstName, lastName, age, role, status, phone, communeId, city, mobilityKm, positions, soughtLevels, about, isAvailable }`. L'âge est calculé ; la date de naissance n'est jamais renvoyée ni modifiable.
+- `profile` = `{ id, slug, firstName, lastName, gender, age, role, status, phone, communeId, city, mobilityKm, positions, soughtLevels, about, isAvailable }`. L'âge est calculé ; la date de naissance n'est jamais renvoyée ni modifiable.
 - 404 `PROFILE_NOT_FOUND` si le compte n'a pas de profil.
 
 ### Sa carrière
@@ -121,7 +122,7 @@ Réservée aux comptes connectés ([ADR-0036](adr/0036-fiche-d-un-profil-vue-clu
 | Parent                              | 403                                                                   |
 
 - Profil inexistant, désactivé, en attente de consentement, supprimé ou **mineur** : même 404 `PROFILE_NOT_FOUND`.
-- `profile` = `{ slug, firstName, role, age, dateOfBirth, city, distanceKm, mobilityKm, positions, soughtLevels, isAvailable, about, photoUrl, phoneMasked, career }`. `career` : `[{ clubName, startYear, endYear }]`, du plus récent au plus ancien.
+- `profile` = `{ slug, firstName, role, gender, age, dateOfBirth, city, distanceKm, mobilityKm, positions, soughtLevels, isAvailable, about, photoUrl, phoneMasked, career }`. `career` : `[{ clubName, startYear, endYear }]`, du plus récent au plus ancien.
 - `distanceKm` : distance entre la commune du club qui consulte et celle du profil, arrondie au km ; `null` pour un administrateur, un propriétaire ou si une commune manque. `phoneMasked` : « 06 •• •• •• 42 ». `photoUrl` vaut `null` tant que le téléversement n'existe pas.
 - Jamais renvoyés : nom de famille, email, téléphone complet, identifiants internes, coordonnées.
 

@@ -56,6 +56,7 @@ export async function registerProfile(
         firstName: input.firstName,
         lastName: input.lastName,
         dateOfBirth: input.dateOfBirth,
+        gender: input.gender,
         slug: buildProfileSlug(input.firstName),
         acceptances,
       });

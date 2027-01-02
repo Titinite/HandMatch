@@ -155,6 +155,19 @@ describe.skipIf(!databaseUrl)("schéma des profils", () => {
       ).toBe("profiles_mobility_km_check");
     });
 
+    it("donne « non_precise » par défaut et refuse un genre inconnu", async () => {
+      const profileId = await createProfile(await createUser());
+      const { rows } = await client.query<{ gender: string }>(
+        "SELECT gender FROM profiles WHERE id = $1",
+        [profileId],
+      );
+      expect(rows[0]?.gender).toBe("non_precise");
+
+      expect(
+        await violatedConstraint("UPDATE profiles SET gender = 'autre' WHERE id = $1", [profileId]),
+      ).toBe("profiles_gender_check");
+    });
+
     it("refuse une date de naissance qui n'est pas passée", async () => {
       const profileId = await createProfile(await createUser());
 
