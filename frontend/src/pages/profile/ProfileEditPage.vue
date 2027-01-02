@@ -40,6 +40,12 @@
         hint="Facultatif. Numéro de mobile français (06 ou 07)."
         :error="fieldErrors.phone"
       />
+      <BaseSelect
+        v-model="gender"
+        label="Genre"
+        :options="PROFILE_GENDER_OPTIONS"
+        :error="fieldErrors.gender"
+      />
       <CommuneField v-model="commune" label="Ville" :error="fieldErrors.communeId" />
       <BaseInput
         v-model="mobilityKm"
@@ -90,6 +96,7 @@ import { RouterLink } from "vue-router";
 import BaseButton from "@/components/base/BaseButton.vue";
 import BaseCheckboxGroup from "@/components/base/BaseCheckboxGroup.vue";
 import BaseInput from "@/components/base/BaseInput.vue";
+import BaseSelect from "@/components/base/BaseSelect.vue";
 import BaseSwitch from "@/components/base/BaseSwitch.vue";
 import BaseTextarea from "@/components/base/BaseTextarea.vue";
 import CommuneField from "@/components/commune/CommuneField.vue";
@@ -97,7 +104,13 @@ import CareerSection from "@/components/profile/CareerSection.vue";
 import { useFormErrors } from "@/composables/useFormErrors";
 import { CLUB_LEVEL_OPTIONS } from "@/domain/club";
 import { formatFrenchMobile, normalizeFrenchMobile } from "@/domain/phone";
-import { ABOUT_MAX_LENGTH, MOBILITY_MAX_KM, POSITION_OPTIONS } from "@/domain/profile";
+import {
+  ABOUT_MAX_LENGTH,
+  isProfileGender,
+  MOBILITY_MAX_KM,
+  POSITION_OPTIONS,
+  PROFILE_GENDER_OPTIONS,
+} from "@/domain/profile";
 import { useOwnProfileStore } from "@/stores/own-profile";
 import type { CommuneSuggestion } from "@/types/commune";
 import type { OwnProfile, OwnProfilePatch } from "@/types/profile";
@@ -108,6 +121,7 @@ const { fieldErrors, formError, hasFieldErrors, reset, setFieldError, handleApiE
 
 const firstName = ref("");
 const lastName = ref("");
+const gender = ref<string>("non_precise");
 const phone = ref("");
 const commune = ref<CommuneSuggestion | null>(null);
 const mobilityKm = ref("");
@@ -127,6 +141,7 @@ const isPlayer = computed(() => current.value?.role === "joueur");
 function fillFrom(profile: OwnProfile): void {
   firstName.value = profile.firstName;
   lastName.value = profile.lastName;
+  gender.value = profile.gender;
   phone.value = profile.phone === null ? "" : formatFrenchMobile(profile.phone);
   commune.value =
     profile.communeId === null || profile.city === null
@@ -159,6 +174,9 @@ function buildPatch(profile: OwnProfile): OwnProfilePatch {
   }
   if (lastName.value.trim() !== profile.lastName) {
     patch.lastName = lastName.value.trim();
+  }
+  if (gender.value !== profile.gender && isProfileGender(gender.value)) {
+    patch.gender = gender.value;
   }
   const normalizedPhone = phone.value.trim() === "" ? null : normalizeFrenchMobile(phone.value);
   if (normalizedPhone !== profile.phone) {

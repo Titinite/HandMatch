@@ -11,6 +11,7 @@ const profile: PublicProfile = {
   slug: "karim-000001",
   firstName: "Karim",
   role: "joueur",
+  gender: "masculin",
   age: 28,
   dateOfBirth: "1998-03-12",
   city: "Bordeaux",

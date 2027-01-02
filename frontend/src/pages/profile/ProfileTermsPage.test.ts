@@ -18,6 +18,7 @@ const DRAFT = {
   lastName: "Benali",
   dateOfBirth: "1990-01-01",
   role: "joueur" as const,
+  gender: "feminin" as const,
   email: "karim@exemple.fr",
   password: "un-mot-de-passe-solide",
 };

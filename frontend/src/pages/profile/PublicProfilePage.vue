@@ -57,6 +57,10 @@
           <dt>Âge</dt>
           <dd>{{ profile.age }} ans (né le {{ birthDate }})</dd>
         </div>
+        <div class="profile-page__fact">
+          <dt>Genre</dt>
+          <dd>{{ genderLabel(profile.gender) }}</dd>
+        </div>
         <div v-if="profile.positions.length > 0" class="profile-page__fact">
           <dt>{{ profile.positions.length > 1 ? "Postes" : "Poste" }}</dt>
           <dd>{{ profile.positions.map(positionLabel).join(", ") }}</dd>
@@ -120,7 +124,13 @@ import BaseBadge from "@/components/base/BaseBadge.vue";
 import BaseButton from "@/components/base/BaseButton.vue";
 import { clubLevelLabel } from "@/domain/club";
 import { formatCareerPeriod } from "@/domain/career";
-import { formatBirthDate, formatMobility, formatPlace, positionLabel } from "@/domain/profile";
+import {
+  formatBirthDate,
+  formatMobility,
+  formatPlace,
+  genderLabel,
+  positionLabel,
+} from "@/domain/profile";
 import { ROLE_LABELS } from "@/domain/roles";
 import { ApiError } from "@/services/api";
 import { getPublicProfile } from "@/services/public-profiles";
