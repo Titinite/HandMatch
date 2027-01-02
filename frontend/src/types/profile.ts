@@ -1,3 +1,4 @@
+import type { ProfileGender } from "@/domain/profile";
 import type { ProfileRole } from "@/domain/roles";
 
 /** Saisie de l'étape 1 de l'inscription. */
@@ -7,6 +8,7 @@ export interface ProfileRegistrationDraft {
   /** AAAA-MM-JJ */
   dateOfBirth: string;
   role: ProfileRole;
+  gender: ProfileGender;
   email: string;
   password: string;
 }
@@ -25,6 +27,7 @@ export interface OwnProfile {
   /** Calculé par le serveur : la date de naissance n'est jamais renvoyée. */
   age: number;
   role: ProfileRole;
+  gender: ProfileGender;
   status: string;
   /** Format international (« +33612345678 »). */
   phone: string | null;
@@ -42,6 +45,7 @@ export interface OwnProfile {
 export interface OwnProfilePatch {
   firstName?: string;
   lastName?: string;
+  gender?: ProfileGender;
   /** `null` efface le numéro. */
   phone?: string | null;
   communeId?: string;

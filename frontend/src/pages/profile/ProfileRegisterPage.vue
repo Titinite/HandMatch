@@ -34,6 +34,14 @@
         required
         :error="fieldErrors.role"
       />
+      <BaseSelect
+        v-model="gender"
+        label="Genre"
+        placeholder="Choisir une option"
+        :options="PROFILE_GENDER_OPTIONS"
+        required
+        :error="fieldErrors.gender"
+      />
       <BaseInput
         v-model="email"
         label="Adresse email"
@@ -88,6 +96,7 @@ import BaseInput from "@/components/base/BaseInput.vue";
 import BaseSelect from "@/components/base/BaseSelect.vue";
 import { useFormErrors } from "@/composables/useFormErrors";
 import { getAgeStatus, isPlausibleBirthDate } from "@/domain/age";
+import { isProfileGender, PROFILE_GENDER_OPTIONS } from "@/domain/profile";
 import type { ProfileRole } from "@/domain/roles";
 import { PROFILE_ROLE_OPTIONS, PROFILE_ROLES } from "@/domain/roles";
 import { useProfileRegistrationStore } from "@/stores/profile-registration";
@@ -108,6 +117,7 @@ const firstName = ref(saved?.firstName ?? "");
 const lastName = ref(saved?.lastName ?? "");
 const dateOfBirth = ref(saved?.dateOfBirth ?? "");
 const role = ref<string>(saved?.role ?? "");
+const gender = ref<string>(saved?.gender ?? "");
 const email = ref(saved?.email ?? "");
 const password = ref(saved?.password ?? "");
 const passwordConfirmation = ref(saved?.password ?? "");
@@ -150,6 +160,9 @@ function validate(): void {
   if (!isProfileRole(role.value)) {
     setFieldError("role", "Choisissez votre profil");
   }
+  if (!isProfileGender(gender.value)) {
+    setFieldError("gender", "Choisissez une option");
+  }
   if (!EMAIL_PATTERN.test(email.value.trim())) {
     setFieldError("email", "Adresse email invalide");
   }
@@ -164,7 +177,7 @@ function validate(): void {
 async function submit(): Promise<void> {
   reset();
   validate();
-  if (hasFieldErrors.value || !isProfileRole(role.value)) {
+  if (hasFieldErrors.value || !isProfileRole(role.value) || !isProfileGender(gender.value)) {
     return;
   }
 
@@ -173,6 +186,7 @@ async function submit(): Promise<void> {
     lastName: lastName.value.trim(),
     dateOfBirth: dateOfBirth.value,
     role: role.value,
+    gender: gender.value,
     email: email.value.trim(),
     password: password.value,
   });

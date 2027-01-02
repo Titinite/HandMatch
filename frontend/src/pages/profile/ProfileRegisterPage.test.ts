@@ -35,6 +35,7 @@ async function fill(wrapper: Wrapper, overrides: Record<string, string> = {}): P
     role: "joueur",
     email: "karim@exemple.fr",
     password: PASSWORD,
+    gender: "masculin",
     confirmation: PASSWORD,
     ...overrides,
   };
@@ -43,7 +44,9 @@ async function fill(wrapper: Wrapper, overrides: Record<string, string> = {}): P
   await texts[0]?.setValue(values.firstName);
   await texts[1]?.setValue(values.lastName);
   await wrapper.get("input[type='date']").setValue(values.dateOfBirth);
-  await wrapper.get("select").setValue(values.role);
+  const selects = wrapper.findAll("select");
+  await selects[0]?.setValue(values.role);
+  await selects[1]?.setValue(values.gender);
   await wrapper.get("input[type='email']").setValue(values.email);
   await passwords[0]?.setValue(values.password);
   await passwords[1]?.setValue(values.confirmation);
@@ -118,6 +121,7 @@ describe("ProfileRegisterPage", () => {
       lastName: "Benali",
       dateOfBirth: `${String(YEAR - 30)}-01-01`,
       role: "entraineur",
+      gender: "masculin",
       email: "karim@exemple.fr",
       password: PASSWORD,
     });
@@ -130,6 +134,7 @@ describe("ProfileRegisterPage", () => {
         lastName: "Benali",
         dateOfBirth: "1990-01-01",
         role: "joueur",
+        gender: "masculin",
         email: "karim@exemple.fr",
         password: PASSWORD,
       });
@@ -141,5 +146,56 @@ describe("ProfileRegisterPage", () => {
     expect(firstNameInput).toBeInstanceOf(HTMLInputElement);
     expect(firstNameInput instanceof HTMLInputElement ? firstNameInput.value : null).toBe("Karim");
     expect(store.takeErrors()).toEqual({});
+  });
+});
+
+describe("ProfileRegisterPage : genre", () => {
+  it("propose les trois valeurs après « Je suis »", async () => {
+    const { wrapper } = await mountPage();
+
+    const options = wrapper.findAll("select")[1]?.findAll("option");
+    expect(options?.map((option) => option.text())).toEqual([
+      "Choisir une option",
+      "Masculin",
+      "Féminin",
+      "Sans précision",
+    ]);
+  });
+
+  it("refuse l'inscription sans genre, sans passer à l'étape 2", async () => {
+    const { wrapper, router, store } = await mountPage();
+    await fill(wrapper, { gender: "" });
+
+    await submit(wrapper);
+
+    expect(wrapper.text()).toContain("Choisissez une option");
+    expect(router.currentRoute.value.path).toBe("/inscription-joueur");
+    expect(store.draft).toBeNull();
+  });
+
+  it("garde le genre choisi dans le brouillon", async () => {
+    const { wrapper, store } = await mountPage();
+    await fill(wrapper, { gender: "non_precise" });
+
+    await submit(wrapper);
+
+    expect(store.draft?.gender).toBe("non_precise");
+  });
+
+  it("reprend le genre en revenant de l'étape 2", async () => {
+    const { wrapper } = await mountPage((s) => {
+      s.save({
+        firstName: "Karim",
+        lastName: "Benali",
+        dateOfBirth: "1990-01-01",
+        role: "joueur",
+        gender: "feminin",
+        email: "karim@exemple.fr",
+        password: PASSWORD,
+      });
+    });
+
+    const select = wrapper.findAll("select")[1]?.element;
+    expect(select instanceof HTMLSelectElement ? select.value : null).toBe("feminin");
   });
 });

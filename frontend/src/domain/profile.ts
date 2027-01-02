@@ -41,3 +41,20 @@ export function formatBirthDate(isoDate: string): string {
     timeZone: "UTC",
   }).format(new Date(`${isoDate}T00:00:00Z`));
 }
+
+export type ProfileGender = "masculin" | "feminin" | "non_precise";
+
+/** Miroir du backend (`backend/src/domain/profile-gender.ts`) : le serveur reste la source de vérité. */
+export const PROFILE_GENDER_OPTIONS: { value: ProfileGender; label: string }[] = [
+  { value: "masculin", label: "Masculin" },
+  { value: "feminin", label: "Féminin" },
+  { value: "non_precise", label: "Sans précision" },
+];
+
+export function isProfileGender(value: string): value is ProfileGender {
+  return PROFILE_GENDER_OPTIONS.some((option) => option.value === value);
+}
+
+export function genderLabel(value: ProfileGender): string {
+  return PROFILE_GENDER_OPTIONS.find((option) => option.value === value)?.label ?? value;
+}

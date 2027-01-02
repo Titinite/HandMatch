@@ -22,6 +22,7 @@ const PROFILE: OwnProfile = {
   firstName: "Karim",
   lastName: "Benali",
   age: 34,
+  gender: "masculin",
   role: "joueur",
   status: "actif",
   phone: "+33612345678",
@@ -220,5 +221,33 @@ describe("ProfileEditPage : aperçu de la fiche vue club", () => {
     const link = wrapper.find("a[href='/profils/karim-4f2a9c']");
     expect(link.exists()).toBe(true);
     expect(link.text()).toContain("tel que les clubs le voient");
+  });
+});
+
+describe("ProfileEditPage : genre", () => {
+  it("préremplit le genre du profil", async () => {
+    const wrapper = await mountPage();
+
+    const select = wrapper.get("select").element;
+    expect(select instanceof HTMLSelectElement ? select.value : null).toBe("masculin");
+  });
+
+  it("n'envoie le genre que lorsqu'il change", async () => {
+    vi.mocked(api.patch).mockResolvedValue({ profile: { ...PROFILE, gender: "feminin" } });
+    const wrapper = await mountPage();
+
+    await wrapper.get("select").setValue("feminin");
+    await submit(wrapper);
+
+    expect(api.patch).toHaveBeenCalledWith("/profiles/me", { gender: "feminin" });
+  });
+
+  it("n'appelle pas l'API quand le genre n'a pas changé", async () => {
+    const wrapper = await mountPage();
+
+    await wrapper.get("select").setValue("masculin");
+    await submit(wrapper);
+
+    expect(api.patch).not.toHaveBeenCalled();
   });
 });

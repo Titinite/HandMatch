@@ -1,3 +1,4 @@
+import type { ProfileGender } from "@/domain/profile";
 import type { ProfileRole } from "@/domain/roles";
 
 /** Fiche d'un profil majeur et actif vue par un club (`GET /profiles/:slug`). */
@@ -6,6 +7,8 @@ export interface PublicProfile {
   /** Prénom seul : le nom de famille n'est jamais exposé. */
   firstName: string;
   role: ProfileRole;
+  /** Montré aux clubs vérifiés, aux administrateurs et au propriétaire ; absent des listes. */
+  gender: ProfileGender;
   age: number;
   /** AAAA-MM-JJ. */
   dateOfBirth: string;

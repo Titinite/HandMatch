@@ -14,6 +14,7 @@ const profile: PublicProfile = {
   slug: "karim-000001",
   firstName: "Karim",
   role: "joueur",
+  gender: "masculin",
   age: 28,
   dateOfBirth: "1998-03-12",
   city: "Bordeaux",
@@ -226,5 +227,21 @@ describe("PublicProfilePage", () => {
     await flushPromises();
 
     expect(getPublicProfile).toHaveBeenLastCalledWith("autre-profil", expect.any(AbortSignal));
+  });
+});
+
+describe("PublicProfilePage : genre", () => {
+  it.each([
+    ["masculin", "Masculin"],
+    ["feminin", "Féminin"],
+    ["non_precise", "Sans précision"],
+  ] as const)("affiche le genre %s : %s", async (gender, label) => {
+    vi.mocked(getPublicProfile).mockResolvedValue({ ...profile, gender });
+
+    const { wrapper } = await mountAt();
+
+    const facts = wrapper.get("dl").text();
+    expect(facts).toContain("Genre");
+    expect(facts).toContain(label);
   });
 });
