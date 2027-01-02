@@ -11,6 +11,20 @@
     <p v-if="isLoading" role="status">Chargement…</p>
     <p v-else-if="loadError" class="edit__error" role="alert">{{ loadError }}</p>
     <form v-else-if="current" class="edit__form" novalidate @submit.prevent="submit">
+      <section class="edit__completion" aria-labelledby="completion-title">
+        <h2 id="completion-title" class="edit__completion-title">
+          Profil complété à {{ current.completion.percent }} %
+        </h2>
+        <progress
+          class="edit__progress"
+          max="100"
+          :value="current.completion.percent"
+          aria-labelledby="completion-title"
+        />
+        <p v-if="current.completion.missing.length > 0" class="edit__completion-missing">
+          À renseigner : {{ current.completion.missing.map(completionLabel).join(", ") }}.
+        </p>
+      </section>
       <p class="edit__age">
         Âge : {{ current.age }} ans. Il est calculé à partir de votre date de naissance et ne peut
         pas être modifié ici.
@@ -68,6 +82,34 @@
         :options="CLUB_LEVEL_OPTIONS"
         :error="listError('soughtLevels')"
       />
+      <template v-if="isStaff">
+        <BaseCheckboxGroup
+          v-model="functions"
+          legend="Fonction(s)"
+          :options="STAFF_FUNCTION_OPTIONS"
+          :error="listError('functions')"
+        />
+        <BaseInput
+          v-if="functions.includes(OTHER_FUNCTION)"
+          v-model="otherFunctionLabel"
+          label="Précisez la fonction"
+          required
+          :error="fieldErrors.otherFunctionLabel"
+        />
+        <BaseCheckboxGroup
+          v-model="ageCategories"
+          legend="Catégories encadrées"
+          :options="AGE_CATEGORY_OPTIONS"
+          :error="listError('ageCategories')"
+        />
+        <BaseCheckboxGroup
+          v-model="availabilitySlots"
+          legend="Disponibilités"
+          :options="AVAILABILITY_SLOT_OPTIONS"
+          :error="listError('availabilitySlots')"
+        />
+        <QualificationsField v-model="qualifications" :error="listError('qualifications')" />
+      </template>
       <BaseTextarea
         v-model="about"
         label="À propos"
@@ -101,6 +143,7 @@ import BaseSwitch from "@/components/base/BaseSwitch.vue";
 import BaseTextarea from "@/components/base/BaseTextarea.vue";
 import CommuneField from "@/components/commune/CommuneField.vue";
 import CareerSection from "@/components/profile/CareerSection.vue";
+import QualificationsField from "@/components/profile/QualificationsField.vue";
 import { useFormErrors } from "@/composables/useFormErrors";
 import { CLUB_LEVEL_OPTIONS } from "@/domain/club";
 import { formatFrenchMobile, normalizeFrenchMobile } from "@/domain/phone";
@@ -111,6 +154,17 @@ import {
   POSITION_OPTIONS,
   PROFILE_GENDER_OPTIONS,
 } from "@/domain/profile";
+import {
+  AGE_CATEGORY_OPTIONS,
+  AVAILABILITY_SLOT_OPTIONS,
+  completionLabel,
+  OTHER_FUNCTION,
+  OTHER_FUNCTION_LABEL_MAX,
+  parseQualificationRows,
+  STAFF_FUNCTION_OPTIONS,
+  toQualificationRows,
+} from "@/domain/profile-staff";
+import type { QualificationRow } from "@/domain/profile-staff";
 import { useOwnProfileStore } from "@/stores/own-profile";
 import type { CommuneSuggestion } from "@/types/commune";
 import type { OwnProfile, OwnProfilePatch } from "@/types/profile";
@@ -129,6 +183,11 @@ const positions = ref<string[]>([]);
 const soughtLevels = ref<string[]>([]);
 const about = ref("");
 const isAvailable = ref(false);
+const functions = ref<string[]>([]);
+const otherFunctionLabel = ref("");
+const ageCategories = ref<string[]>([]);
+const availabilitySlots = ref<string[]>([]);
+const qualifications = ref<QualificationRow[]>([]);
 
 const isLoading = ref(true);
 const loadError = ref("");
@@ -137,6 +196,7 @@ const success = ref("");
 
 const current = computed(() => store.profile);
 const isPlayer = computed(() => current.value?.role === "joueur");
+const isStaff = computed(() => current.value !== null && !isPlayer.value);
 
 function fillFrom(profile: OwnProfile): void {
   firstName.value = profile.firstName;
@@ -152,6 +212,11 @@ function fillFrom(profile: OwnProfile): void {
   soughtLevels.value = [...profile.soughtLevels];
   about.value = profile.about ?? "";
   isAvailable.value = profile.isAvailable;
+  functions.value = [...profile.functions];
+  otherFunctionLabel.value = profile.otherFunctionLabel ?? "";
+  ageCategories.value = [...profile.ageCategories];
+  availabilitySlots.value = [...profile.availabilitySlots];
+  qualifications.value = toQualificationRows(profile.qualifications);
 }
 
 function sameItems(left: string[], right: string[]): boolean {
@@ -164,6 +229,29 @@ function listError(field: string): string | undefined {
     ([key]) => key === field || key.startsWith(`${field}.`),
   );
   return entry?.[1];
+}
+
+/** Champs d'encadrement modifiés ; le libellé n'existe qu'avec la fonction « autre ». */
+function addStaffChanges(profile: OwnProfile, patch: OwnProfilePatch): void {
+  if (!sameItems(functions.value, profile.functions)) {
+    patch.functions = [...functions.value];
+  }
+  const trimmedLabel = otherFunctionLabel.value.trim();
+  const nextLabel =
+    functions.value.includes(OTHER_FUNCTION) && trimmedLabel !== "" ? trimmedLabel : null;
+  if (nextLabel !== profile.otherFunctionLabel) {
+    patch.otherFunctionLabel = nextLabel;
+  }
+  if (!sameItems(ageCategories.value, profile.ageCategories)) {
+    patch.ageCategories = [...ageCategories.value];
+  }
+  if (!sameItems(availabilitySlots.value, profile.availabilitySlots)) {
+    patch.availabilitySlots = [...availabilitySlots.value];
+  }
+  const nextQualifications = parseQualificationRows(qualifications.value).qualifications;
+  if (JSON.stringify(nextQualifications) !== JSON.stringify(profile.qualifications)) {
+    patch.qualifications = nextQualifications;
+  }
 }
 
 /** Ne garde que les champs réellement modifiés par rapport au profil enregistré. */
@@ -198,10 +286,31 @@ function buildPatch(profile: OwnProfile): OwnProfilePatch {
   if (nextAbout !== profile.about) {
     patch.about = nextAbout;
   }
+  if (isStaff.value) {
+    addStaffChanges(profile, patch);
+  }
   if (isAvailable.value !== profile.isAvailable) {
     patch.isAvailable = isAvailable.value;
   }
   return patch;
+}
+
+function validateStaff(): void {
+  const label = otherFunctionLabel.value.trim();
+  if (functions.value.includes(OTHER_FUNCTION)) {
+    if (label === "") {
+      setFieldError("otherFunctionLabel", "Précisez la fonction");
+    } else if (label.length > OTHER_FUNCTION_LABEL_MAX) {
+      setFieldError(
+        "otherFunctionLabel",
+        `Le libellé ne doit pas dépasser ${String(OTHER_FUNCTION_LABEL_MAX)} caractères`,
+      );
+    }
+  }
+  const { error } = parseQualificationRows(qualifications.value);
+  if (error !== null) {
+    setFieldError("qualifications", error);
+  }
 }
 
 // Validation de confort : le serveur reste la source de vérité.
@@ -221,6 +330,9 @@ function validate(): void {
       "mobilityKm",
       `La mobilité doit être un nombre entier de 0 à ${String(MOBILITY_MAX_KM)} km`,
     );
+  }
+  if (isStaff.value) {
+    validateStaff();
   }
   if (about.value.length > ABOUT_MAX_LENGTH) {
     setFieldError(
@@ -303,6 +415,31 @@ onMounted(async () => {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: var(--space-4);
+}
+
+.edit__completion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--color-panel);
+}
+
+.edit__completion-title {
+  margin: 0;
+  font-size: var(--text-body);
+}
+
+.edit__progress {
+  width: 100%;
+  accent-color: var(--color-orange-dark);
+}
+
+.edit__completion-missing {
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--color-ink-soft);
 }
 
 .edit__age {

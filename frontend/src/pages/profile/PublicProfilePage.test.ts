@@ -11,6 +11,11 @@ import PublicProfilePage from "./PublicProfilePage.vue";
 vi.mock("@/services/public-profiles", () => ({ getPublicProfile: vi.fn() }));
 
 const profile: PublicProfile = {
+  functions: [],
+  otherFunctionLabel: null,
+  ageCategories: [],
+  availabilitySlots: [],
+  qualifications: [],
   slug: "karim-000001",
   firstName: "Karim",
   role: "joueur",
@@ -243,5 +248,53 @@ describe("PublicProfilePage : genre", () => {
     const facts = wrapper.get("dl").text();
     expect(facts).toContain("Genre");
     expect(facts).toContain(label);
+  });
+});
+
+describe("PublicProfilePage : entraîneur et bénévole", () => {
+  const coach: PublicProfile = {
+    ...profile,
+    role: "entraineur",
+    positions: [],
+    functions: ["autre", "entraineur_principal"],
+    otherFunctionLabel: "Délégué de match",
+    ageCategories: ["u15", "u13"],
+    availabilitySlots: ["weekend", "mercredi"],
+    qualifications: [
+      { title: "Diplôme d'entraîneur", year: 2019 },
+      { title: "Juge-arbitre", year: null },
+    ],
+  };
+
+  it("montre fonctions, catégories, disponibilités et qualifications", async () => {
+    vi.mocked(getPublicProfile).mockResolvedValue(coach);
+
+    const { wrapper } = await mountAt();
+
+    const facts = wrapper.get("dl").text();
+    expect(facts).toContain("Fonctions");
+    expect(facts).toContain("Entraîneur principal, Autre : Délégué de match");
+    expect(facts).toContain("U13, U15");
+    expect(facts).toContain("Mercredi, Week-end");
+    const text = wrapper.text();
+    expect(text).toContain("Qualifications");
+    expect(text).toContain("Diplôme d'entraîneur");
+    expect(text).toContain("2019");
+    expect(text).toContain("Juge-arbitre");
+  });
+
+  it("annonce des qualifications non renseignées", async () => {
+    vi.mocked(getPublicProfile).mockResolvedValue({ ...coach, qualifications: [] });
+
+    const { wrapper } = await mountAt();
+
+    expect(wrapper.text()).toContain("Qualifications non renseignées.");
+  });
+
+  it("n'affiche rien de tout cela pour un joueur", async () => {
+    const { wrapper } = await mountAt();
+
+    expect(wrapper.text()).not.toContain("Qualifications");
+    expect(wrapper.get("dl").text()).not.toContain("Disponibilités");
   });
 });
