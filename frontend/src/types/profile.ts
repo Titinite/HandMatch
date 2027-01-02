@@ -1,4 +1,5 @@
 import type { ProfileGender } from "@/domain/profile";
+import type { Qualification } from "@/domain/profile-staff";
 import type { ProfileRole } from "@/domain/roles";
 
 /** Saisie de l'étape 1 de l'inscription. */
@@ -39,6 +40,15 @@ export interface OwnProfile {
   soughtLevels: string[];
   about: string | null;
   isAvailable: boolean;
+  /** Vides pour un joueur. */
+  functions: string[];
+  /** Libellé de la fonction « autre ». */
+  otherFunctionLabel: string | null;
+  ageCategories: string[];
+  availabilitySlots: string[];
+  qualifications: Qualification[];
+  /** Champs attendus pour le rôle : pourcentage renseigné et codes des champs manquants. */
+  completion: { percent: number; missing: string[] };
 }
 
 /** Modification partielle : seuls les champs présents sont envoyés. */
@@ -55,4 +65,10 @@ export interface OwnProfilePatch {
   /** `null` efface la présentation. */
   about?: string | null;
   isAvailable?: boolean;
+  functions?: string[];
+  /** `null` efface le libellé. */
+  otherFunctionLabel?: string | null;
+  ageCategories?: string[];
+  availabilitySlots?: string[];
+  qualifications?: Qualification[];
 }

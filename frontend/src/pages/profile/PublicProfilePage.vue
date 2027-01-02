@@ -65,6 +65,18 @@
           <dt>{{ profile.positions.length > 1 ? "Postes" : "Poste" }}</dt>
           <dd>{{ profile.positions.map(positionLabel).join(", ") }}</dd>
         </div>
+        <div v-if="profile.functions.length > 0" class="profile-page__fact">
+          <dt>{{ profile.functions.length > 1 ? "Fonctions" : "Fonction" }}</dt>
+          <dd>{{ formatFunctions(profile.functions, profile.otherFunctionLabel).join(", ") }}</dd>
+        </div>
+        <div v-if="profile.ageCategories.length > 0" class="profile-page__fact">
+          <dt>Catégories encadrées</dt>
+          <dd>{{ labelsOf(AGE_CATEGORY_OPTIONS, profile.ageCategories).join(", ") }}</dd>
+        </div>
+        <div v-if="profile.availabilitySlots.length > 0" class="profile-page__fact">
+          <dt>Disponibilités</dt>
+          <dd>{{ labelsOf(AVAILABILITY_SLOT_OPTIONS, profile.availabilitySlots).join(", ") }}</dd>
+        </div>
         <div class="profile-page__fact">
           <dt>Localisation</dt>
           <dd>{{ formatPlace(profile.city, profile.distanceKm) }}</dd>
@@ -95,6 +107,21 @@
           <li v-for="entry in profile.career" :key="`${entry.clubName}-${String(entry.startYear)}`">
             <strong>{{ entry.clubName }}</strong>
             <span>{{ formatCareerPeriod(entry) }}</span>
+          </li>
+        </ul>
+      </section>
+
+      <section
+        v-if="profile.role !== 'joueur'"
+        class="profile-page__section"
+        aria-labelledby="qualifications-title"
+      >
+        <h2 id="qualifications-title">Qualifications</h2>
+        <p v-if="profile.qualifications.length === 0">Qualifications non renseignées.</p>
+        <ul v-else class="profile-page__career">
+          <li v-for="(qualification, index) in profile.qualifications" :key="index">
+            <strong>{{ qualification.title }}</strong>
+            <span v-if="qualification.year !== null">{{ qualification.year }}</span>
           </li>
         </ul>
       </section>
@@ -131,6 +158,12 @@ import {
   genderLabel,
   positionLabel,
 } from "@/domain/profile";
+import {
+  AGE_CATEGORY_OPTIONS,
+  AVAILABILITY_SLOT_OPTIONS,
+  formatFunctions,
+  labelsOf,
+} from "@/domain/profile-staff";
 import { ROLE_LABELS } from "@/domain/roles";
 import { ApiError } from "@/services/api";
 import { getPublicProfile } from "@/services/public-profiles";

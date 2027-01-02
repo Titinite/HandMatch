@@ -8,6 +8,11 @@ import { getPublicProfile, listPublicProfiles } from "./public-profiles";
 vi.mock("@/services/api", () => ({ api: { get: vi.fn() } }));
 
 const profile: PublicProfile = {
+  functions: [],
+  otherFunctionLabel: null,
+  ageCategories: [],
+  availabilitySlots: [],
+  qualifications: [],
   slug: "karim-000001",
   firstName: "Karim",
   role: "joueur",
